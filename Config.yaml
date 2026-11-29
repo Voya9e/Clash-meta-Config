@@ -57,8 +57,6 @@ pp: &p
     interval: 300
     # 节点超时延迟，单位为毫秒
     timeout: 1000
-    # 节点自动切换差值，单位为毫秒
-    tolerance: 100
   # 替代已移除的全局指纹，仅对支持 uTLS 的订阅节点设置随机指纹
   override:
     override-expr:
@@ -158,97 +156,52 @@ ntp:
   interval: 30
 
 proxies: []
-  # - name: "WARP"
-  #   type: wireguard
-  #   server: engage.cloudflareclient.com
-  #   port: 2408
-  #   ip: "172.16.0.2/32"
-  #   ipv6: "2606::1/128"        # 自行替换
-  #   private-key: "private-key" # 自行替换
-  #   public-key: "public-key"   # 自行替换
-  #   udp: true
-  #   reserved: "abba"           # 自行替换
-  #   mtu: 1280
-  #   dialer-proxy: "WARP前置"
-  #   remote-dns-resolve: true
-  #   dns:
-  #     - https://dns.cloudflare.com/dns-query
 
 proxy-groups:
   - { name: 自动选择, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png" }
-  # 手动选择模板，需要在分组添加手动选择
-  #- { name: 💪手动选择, <<: *use }
-  # 使用 WARP 的用户需要手动 proxies 字段内添加 WARP
-  # 这里的 dns 指海外解析 dns 走的节点，一般跟随节点选择即可
-  #- { name: dns, <<: *pr }
-  # WARP 配置链式出站
-  #- { name: WARP前置, <<: *pr, exclude-type: "wireguard" }
-  # - {
-  #     name: 墙内直连,
-  #     icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/China.png",
-  #     type: select,
-  #     proxies:
-  #       [
-  #         自动选择,
-  #         DIRECT,
-  #         香港,
-  #         台湾,
-  #         韩国,
-  #         日本,
-  #         新加坡,
-  #         美国,
-  #         👉香港,
-  #         👉台湾,
-  #         👉韩国,
-  #         👉日本,
-  #         👉新加坡,
-  #         👉美国,
-  #         其它地区
-  #       ],
-  #   }
   # 漏网之鱼就是所有规则没匹配到的
   # 换言之，漏网之鱼走代理就是绕过中国大陆地址，不走就是 GFWList 模式
   - { name: 漏网之鱼, <<: *pr, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Final.png" }
 
   # 金融相关
-  - { name: PayPal, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
-  - { name: BankHK, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://dashboardicons.com/api/icons/external/simpleicons/hsbc/brand.png" }
-  - { name: Crypto, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
+  - { name: PayPal, <<: *pr, proxies: &us-first [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
+  - { name: BankHK, <<: *pr, proxies: &hk-first [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://dashboardicons.com/api/icons/external/simpleicons/hsbc/brand.png" }
+  - { name: Crypto, <<: *pr, proxies: &tw-first [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
   # AI 相关
-  - { name: AI, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Copilot.png" }
+  - { name: AI, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Copilot.png" }
   # 视频相关
-  - { name: Stream, <<: *pr, proxies: [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" }
+  - { name: Stream, <<: *pr, proxies: &sg-first [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" }
   - { name: TikTok, <<: *pr, proxies: [日本, 自动选择, DIRECT, 香港, 台湾, 韩国, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png"}
-  - { name: X, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png" }
+  - { name: X, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png" }
   # 其他专用服务
-  - { name: Telegram, <<: *pr, proxies: [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png" }
+  - { name: Telegram, <<: *pr, proxies: *sg-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png" }
   - { name: GitHub, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png" }
   - { name: OneDrive, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png" }
-  - { name: GAME, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
+  - { name: GAME, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
   # Google
-  - { name: Google, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
+  - { name: Google, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
   # Apple 推荐走全局直连
-  - { name: Apple, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
+  - { name: Apple, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
   # Microsoft
-  - { name: Microsoft, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
+  - { name: Microsoft, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
   # 哔哩哔哩和巴哈姆特放在服务组末尾
   # bilibili打开之后会代理全站流量，可能导致部分版权视频反而无法播放或视频播放速度缓慢
-  - { name: 哔哩哔哩, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
-  - { name: 巴哈姆特, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
+  - { name: 哔哩哔哩, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
+  - { name: 巴哈姆特, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
 
   # 分隔,下面是地区分组
-  - { name: 香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", filter: "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", filter: "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", filter: "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", filter: "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", filter: "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", filter: "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", tolerance: 2, type: select, filter: "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", tolerance: 2, type: select, filter: "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", tolerance: 2, type: select, filter: "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", tolerance: 2, type: select, filter: "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", tolerance: 2, type: select, filter: "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", tolerance: 2, type: select, filter: "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", filter: &filter-hk "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", filter: &filter-tw "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", filter: &filter-kr "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", filter: &filter-jp "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", filter: &filter-us "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", filter: &filter-sg "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", tolerance: 2, type: select, filter: *filter-hk }
+  - { name: 👉台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", tolerance: 2, type: select, filter: *filter-tw }
+  - { name: 👉韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", tolerance: 2, type: select, filter: *filter-kr }
+  - { name: 👉日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", tolerance: 2, type: select, filter: *filter-jp }
+  - { name: 👉美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", tolerance: 2, type: select, filter: *filter-us }
+  - { name: 👉新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", tolerance: 2, type: select, filter: *filter-sg }
   - {
       name: 其它地区,
       <<: *use,
@@ -259,10 +212,6 @@ proxy-groups:
 
 rules:
 
-  # 若需禁用 QUIC 请取消注释 QUIC 两条规则
-  # 防止 YouTube 等使用 QUIC 导致速度不佳, 禁用 443 端口 UDP 流量（不包括国内）
-# - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOSITE,cn))),REJECT
-# - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOIP,CN))),REJECT
   - RULE-SET,AWAvenue-Ads,REJECT
   # BankHK: Accademia/Additional_Rule_For_Clash BankHK.yaml + BankHK_Domain.yaml
   - DOMAIN-SUFFIX,hsbc.com.hk,BankHK
@@ -291,7 +240,6 @@ rules:
   - DOMAIN-SUFFIX,hkbea.com,BankHK
   - DOMAIN-SUFFIX,icbcasia.com,BankHK
   - DOMAIN-SUFFIX,asia.ccb.com,BankHK
-  - DOMAIN-SUFFIX,online.asia.ccb.com,BankHK
   - DOMAIN-SUFFIX,ocbc.com.hk,BankHK
   - DOMAIN-SUFFIX,dahsing.com,BankHK
   - DOMAIN-SUFFIX,welab.bank,BankHK
@@ -316,10 +264,8 @@ rules:
   - DOMAIN-SUFFIX,video.twimg.com,Stream
   - GEOSITE,youtube,Stream
   - GEOSITE,twitch,Stream
-  # - GEOSITE,netflix,NETFLIX
   - GEOSITE,tiktok,TikTok
   - GEOSITE,bahamut,巴哈姆特
-  # - GEOSITE,biliintl,哔哩东南亚
   - GEOSITE,bilibili,哔哩哔哩
   # 子服务及其他专用规则
   - GEOSITE,github,GitHub
@@ -327,9 +273,6 @@ rules:
   - GEOSITE,telegram,Telegram
   - GEOSITE,twitter,X
   - GEOIP,twitter,X
-  # - GEOSITE,ehentai,ehentai
-  # - GEOSITE,spotify,Spotify
-  # - GEOSITE,pixiv,Pixiv
   - GEOSITE,category-game-platforms-download,DIRECT
   - GEOSITE,category-games-!cn,GAME
   # Google
