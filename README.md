@@ -10,7 +10,7 @@
 | --- | --- |
 | [Config.yaml](Config.yaml) | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
 | [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；DNS、TUN、Smart 等由客户端管理。 |
-| [ConfigTiny.yaml（archive 分支）](https://github.com/Voya9e/Clash-meta-Config/blob/archive/ConfigTiny.yaml) | 历史精简配置，已于 2026-11-30 存档并停止维护。 |
+| [archive/ConfigTiny.yaml](archive/ConfigTiny.yaml) | 历史配置，已存档，停止维护（2026-11-30）。 |
 
 ## 如何选择
 
@@ -59,7 +59,7 @@
 
 ## 历史存档
 
-`ConfigTiny.yaml` 已从 `main` 移至 [archive 分支](https://github.com/Voya9e/Clash-meta-Config/tree/archive)，停止维护。旧地址 `main/ConfigTiny.yaml` 已失效；如需继续获取历史文件，请使用 [存档 Raw 地址](https://raw.githubusercontent.com/Voya9e/Clash-meta-Config/archive/ConfigTiny.yaml)。
+`ConfigTiny.yaml` 已移至 [archive/ 目录](archive/README.md)，内容保持原样，停止维护。新配置建议使用根目录的 [Config.yaml](Config.yaml)。根目录和原 `archive` 分支的旧地址已失效；如需继续获取历史文件，请使用 [存档 Raw 地址](https://raw.githubusercontent.com/Voya9e/Clash-meta-Config/main/archive/ConfigTiny.yaml)。
 
 ## 分流与策略组
 
