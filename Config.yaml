@@ -19,8 +19,20 @@
 # 虚空终端 (Clash Meta) Docs 地址: https://wiki.metacubex.one
 # 不理解的地方不要乱动，如果你是小白，请按下 `Ctrl + F` 搜索 `基础配置`，只修改此部分
 
-# 此配置供 OpenClash 和 Clash Party 共用。客户端负责 DNS、TUN、嗅探、
-# 监听端口、Geo 数据和 Smart 设置，导入前请参照 README 配置。
+# 推荐使用 https://github.com/vernesong/mihomo/releases 魔改版 Mihomo
+# 支持 Smart 策略组，与 Surge 的 Smart 策略组功能大致相似，可以提供更加稳定的节点自动选择策略
+# 参见 Smart Core 工作原理详解 https://clashparty.org/docs/guide/smart-core-principles
+# 按下 `Ctrl + F` 搜索 `Smart 内核专属设置`
+
+# true 是启用
+# false 是禁用
+
+# Smart 内核 LightGBM 模型自动更新开关；true 启用，false 禁用
+lgbm-auto-update: true
+# LightGBM 模型自动更新间隔，单位为小时
+lgbm-update-interval: 72
+# LightGBM 模型下载地址；留空时使用内核默认地址
+lgbm-url: ""
 
 # 分组
 pr:
@@ -57,18 +69,45 @@ pp: &p
     interval: 300
     # 节点超时延迟，单位为毫秒
     timeout: 1000
+    # 节点自动切换差值，单位为毫秒
+    tolerance: 100
   # 替代已移除的全局指纹，仅对支持 uTLS 的订阅节点设置随机指纹
   override:
     override-expr:
       - '. |= (select(.type == "vmess" or .type == "vless" or .type == "trojan" or .type == "anytls") | .client-fingerprint = "random")'
 
 # 基础配置
-# 只用一个订阅时，同时从下方 use 列表和 proxy-providers 中删除 B。
+# --------------------------------------------------
+# 如果你是小白，那么你只需要修改分割线以内的内容
+# 其他部分保持不动即可
+
+# 也可以把分割线以内的内容粘贴到您使用代理工具的「覆写」功能，然后在覆写中进行修改
+# 使用覆写时可以直接将此配置文件作为订阅链接进行订阅
+# https://ghfast.top/https://gist.githubusercontent.com/liuran001/5ca84f7def53c70b554d3f765ff86a33/raw/config.yaml
+# 但我们更建议自行修改配置文件而非进行覆写，自行修改后使用更为稳定
+# 且我们并不会经常性的对配置文件进行改动
+# 你可以在 https://gist.github.com/liuran001/5ca84f7def53c70b554d3f765ff86a33/revisions 查看配置文件改动记录
+
+# 如果你需要使用大于两个机场，在下方 `use` 处添加 `订阅三` （名字可以自己取），然后在 `proxy-providers` 照例添加订阅链接即可
+# 反之，如果你只需要使用一个，那么将 `订阅二` 前添加 `#` 进行注释即可
+
+# 订阅名，记得修改成自己的
+# 添删订阅在这里和下方订阅链接依葫芦画瓢就行
 use: &use
-  # 默认使用 url-test。客户端启用 Smart 自动转换后可切换为 smart。
+  # 统一控制自动测速组类型；OpenClash 开启 Smart 自动切换后会将 url-test 转为 smart
   type: url-test
   # url-test 切换容差，单位为毫秒
   tolerance: 2
+  # 使用 LightGBM 模型预测节点权重
+  uselightgbm: true
+  # 优先查询 ASN 信息，辅助判断节点所属网络
+  prefer-asn: true
+  # 收集连接表现数据用于模型训练；关闭时不主动采集
+  collectdata: false
+  # 数据采样比例，范围 0–1；仅 collectdata 启用时生效
+  sample-rate: 1
+  # 策略优先级权重规则，格式为“匹配文本或正则:系数”，多条规则用分号分隔；留空不设置额外权重
+  policy-priority: ""
   use:
     - A
     - B
@@ -150,9 +189,53 @@ rule-providers:
     url: https://ruleset.skk.moe/Clash/domainset/icloud_private_relay.txt
     interval: 86400
 
+mode: rule
+# ipv6 支持
+ipv6: true
+log-level: info
+# 允许局域网连接
+allow-lan: true
+# socks5/http 端口
+mixed-port: 7890
+# Meta 内核特性 https://wiki.metacubex.one/config/general
+# 统一延迟
+# 更换延迟计算方式,去除握手等额外延迟
+unified-delay: true
+# TCP 并发
+# 同时对所有ip进行连接，返回延迟最低的地址
+tcp-concurrent: true
+# 外部控制端口
+external-controller: :9090
+
+geodata-mode: true
+
+# Geo 数据库下载地址
+# 使用 FastGit 代理 (https://fgit.cf)
+# 源地址 https://github.com/MetaCubeX/meta-rules-dat
+# 可以更换镜像站但不要更换其他数据库，可能导致无法启动
+geox-url:
+  geoip: "https://ghproxy.net/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat"
+  geosite: "https://ghproxy.net/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat"
+  mmdb: "https://ghproxy.net/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb"
+
+# 进程匹配模式
+# 路由器上请设置为 off
+# always 开启，强制匹配所有进程
+# strict 默认，由 Clash 判断是否开启
+# off 不匹配进程，推荐在路由器上使用此模式
+find-process-mode: strict
+
 # 缓解移动设备耗电问题
 # https://github.com/vernesong/OpenClash/issues/2614
 keep-alive-interval: 1800
+
+
+# 缓存
+profile:
+  store-selected: true
+  store-fake-ip: true
+  # Smart 数据采集文件最大大小，单位为 MB；仅 collectdata 启用时使用
+  smart-collector-size: 100
 
 # 自动同步时间以防止时间不准导致无法正常联网
 ntp:
@@ -163,53 +246,178 @@ ntp:
   port: 123
   interval: 30
 
+# 域名嗅探
+sniffer:
+  enable: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+
+# tun 模式
+tun:
+  enable: false  # enable 'true'
+  stack: system  # or 'gvisor'
+  dns-hijack:
+    - "any:53"
+    - "tcp://any:53"
+  auto-route: true
+  auto-detect-interface: true
+
+# dns 设置
+# 已配置 ipv6
+dns:
+  enable: true
+  listen: :1053
+  ipv6: true
+  # 路由器个人建议使用 redir-host 以最佳兼容性
+  # 其他设备可以使用 fake-ip
+  enhanced-mode: fake-ip
+  fake-ip-range: 28.0.0.1/8
+  fake-ip-filter:
+    - '*'
+    - '+.lan'
+    - '+.local'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 114.114.114.114
+    - '[2402:4e00::]'
+    - '[2400:3200::1]'
+  nameserver:
+    # 单引号部分为DoT通过“自动选择”节点代理查询，代理后出现。示例：'tls://8.8.4.4#自动选择'
+    - 'tls://8.8.4.4#自动选择'
+    - 'tls://1.0.0.1#自动选择'
+    - 'tls://[2001:4860:4860::8844]#自动选择'
+    - 'tls://[2606:4700:4700::1001]#自动选择'
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  direct-nameserver-follow-policy: false
+
+  #clash-meta内核使用
+  nameserver-policy:
+    "geosite:cn,private":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+  
+  #stash报错请注释掉上面的nameserver-policy，并使用下面的nameserver-policy
+  #nameserver-policy:
+  #  'geosite:cn,private': https://223.5.5.5/dns-query#h3=true https://223.6.6.6/dns-query#h3=true
+
+# 多入站端口设置
+# listeners:
+#   - name: hk
+#     type: mixed
+#     port: 12991
+#     proxy: 香港
+
+#   - name: tw
+#     type: mixed
+#     port: 12992
+#     proxy: 台湾
+
+#   - name: sg
+#     type: mixed
+#     port: 12993
+#     proxy: 新加坡
+
 proxies: []
+  # - name: "WARP"
+  #   type: wireguard
+  #   server: engage.cloudflareclient.com
+  #   port: 2408
+  #   ip: "172.16.0.2/32"
+  #   ipv6: "2606::1/128"        # 自行替换
+  #   private-key: "private-key" # 自行替换
+  #   public-key: "public-key"   # 自行替换
+  #   udp: true
+  #   reserved: "abba"           # 自行替换
+  #   mtu: 1280
+  #   dialer-proxy: "WARP前置"
+  #   remote-dns-resolve: true
+  #   dns:
+  #     - https://dns.cloudflare.com/dns-query
 
 proxy-groups:
   - { name: 自动选择, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png" }
+  # 手动选择模板，需要在分组添加手动选择
+  #- { name: 💪手动选择, <<: *use }
+  # 使用 WARP 的用户需要手动 proxies 字段内添加 WARP
+  # 这里的 dns 指海外解析 dns 走的节点，一般跟随节点选择即可
+  #- { name: dns, <<: *pr }
+  # WARP 配置链式出站
+  #- { name: WARP前置, <<: *pr, exclude-type: "wireguard" }
+  # - {
+  #     name: 墙内直连,
+  #     icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/China.png",
+  #     type: select,
+  #     proxies:
+  #       [
+  #         自动选择,
+  #         DIRECT,
+  #         香港,
+  #         台湾,
+  #         韩国,
+  #         日本,
+  #         新加坡,
+  #         美国,
+  #         👉香港,
+  #         👉台湾,
+  #         👉韩国,
+  #         👉日本,
+  #         👉新加坡,
+  #         👉美国,
+  #         其它地区
+  #       ],
+  #   }
   # 漏网之鱼就是所有规则没匹配到的
   # 换言之，漏网之鱼走代理就是绕过中国大陆地址，不走就是 GFWList 模式
   - { name: 漏网之鱼, <<: *pr, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Final.png" }
 
   # 金融相关
-  - { name: PayPal, <<: *pr, proxies: &us-first [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
-  - { name: BankHK, <<: *pr, proxies: &hk-first [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://dashboardicons.com/api/icons/external/simpleicons/hsbc/brand.png" }
-  - { name: Crypto, <<: *pr, proxies: &tw-first [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
+  - { name: PayPal, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
+  - { name: BankHK, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://dashboardicons.com/api/icons/external/simpleicons/hsbc/brand.png" }
+  - { name: Crypto, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
   # AI 相关
-  - { name: AI, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Copilot.png" }
+  - { name: AI, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Copilot.png" }
   # 视频相关
-  - { name: Stream, <<: *pr, proxies: &sg-first [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" }
+  - { name: Stream, <<: *pr, proxies: [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" }
   - { name: TikTok, <<: *pr, proxies: [日本, 自动选择, DIRECT, 香港, 台湾, 韩国, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png"}
-  - { name: X, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png" }
+  - { name: X, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png" }
   # 其他专用服务
-  - { name: Telegram, <<: *pr, proxies: *sg-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png" }
+  - { name: Telegram, <<: *pr, proxies: [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png" }
   - { name: GitHub, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png" }
   - { name: OneDrive, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png" }
-  - { name: GAME, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
+  - { name: GAME, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
   # Google
-  - { name: Google, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
+  - { name: Google, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
   # Apple 推荐走全局直连
-  - { name: Apple, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
+  - { name: Apple, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
   # Microsoft
-  - { name: Microsoft, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
+  - { name: Microsoft, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
   # 哔哩哔哩和巴哈姆特放在服务组末尾
   # bilibili打开之后会代理全站流量，可能导致部分版权视频反而无法播放或视频播放速度缓慢
-  - { name: 哔哩哔哩, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
-  - { name: 巴哈姆特, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
+  - { name: 哔哩哔哩, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
+  - { name: 巴哈姆特, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
 
   # 分隔,下面是地区分组
-  - { name: 香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", filter: &filter-hk "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", filter: &filter-tw "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", filter: &filter-kr "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", filter: &filter-jp "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", filter: &filter-us "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", filter: &filter-sg "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
-  - { name: 👉香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", tolerance: 2, type: select, filter: *filter-hk }
-  - { name: 👉台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", tolerance: 2, type: select, filter: *filter-tw }
-  - { name: 👉韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", tolerance: 2, type: select, filter: *filter-kr }
-  - { name: 👉日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", tolerance: 2, type: select, filter: *filter-jp }
-  - { name: 👉美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", tolerance: 2, type: select, filter: *filter-us }
-  - { name: 👉新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", tolerance: 2, type: select, filter: *filter-sg }
+  - { name: 香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", filter: "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", filter: "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", filter: "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", filter: "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", filter: "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", filter: "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", tolerance: 2, type: select, filter: "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", tolerance: 2, type: select, filter: "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", tolerance: 2, type: select, filter: "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", tolerance: 2, type: select, filter: "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", tolerance: 2, type: select, filter: "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 👉新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", tolerance: 2, type: select, filter: "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
   - {
       name: 其它地区,
       <<: *use,
@@ -220,6 +428,10 @@ proxy-groups:
 
 rules:
 
+  # 若需禁用 QUIC 请取消注释 QUIC 两条规则
+  # 防止 YouTube 等使用 QUIC 导致速度不佳, 禁用 443 端口 UDP 流量（不包括国内）
+# - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOSITE,cn))),REJECT
+# - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOIP,CN))),REJECT
   - RULE-SET,AWAvenue-Ads,REJECT
   # BankHK: Accademia/Additional_Rule_For_Clash BankHK.yaml + BankHK_Domain.yaml
   - DOMAIN-SUFFIX,hsbc.com.hk,BankHK
@@ -248,6 +460,7 @@ rules:
   - DOMAIN-SUFFIX,hkbea.com,BankHK
   - DOMAIN-SUFFIX,icbcasia.com,BankHK
   - DOMAIN-SUFFIX,asia.ccb.com,BankHK
+  - DOMAIN-SUFFIX,online.asia.ccb.com,BankHK
   - DOMAIN-SUFFIX,ocbc.com.hk,BankHK
   - DOMAIN-SUFFIX,dahsing.com,BankHK
   - DOMAIN-SUFFIX,welab.bank,BankHK
@@ -272,8 +485,10 @@ rules:
   - DOMAIN-SUFFIX,video.twimg.com,Stream
   - GEOSITE,youtube,Stream
   - GEOSITE,twitch,Stream
+  # - GEOSITE,netflix,NETFLIX
   - GEOSITE,tiktok,TikTok
   - GEOSITE,bahamut,巴哈姆特
+  # - GEOSITE,biliintl,哔哩东南亚
   - GEOSITE,bilibili,哔哩哔哩
   # 子服务及其他专用规则
   - GEOSITE,github,GitHub
@@ -281,6 +496,9 @@ rules:
   - GEOSITE,telegram,Telegram
   - GEOSITE,twitter,X
   - GEOIP,twitter,X
+  # - GEOSITE,ehentai,ehentai
+  # - GEOSITE,spotify,Spotify
+  # - GEOSITE,pixiv,Pixiv
   - GEOSITE,category-game-platforms-download,DIRECT
   - GEOSITE,category-games-!cn,GAME
   # Google Play 和流媒体共用 Stream 策略，优先于通用 Google 规则
