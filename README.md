@@ -9,7 +9,7 @@
 | 文件 | 说明 |
 | --- | --- |
 | `Config.yaml` | 主配置，包含代理分组、DNS、规则和订阅提供者设置。 |
-| `ConfigTiny.yaml` | 精简配置，计划逐步废弃；新配置建议以 `Config.yaml` 为准。 |
+| [ConfigTiny.yaml（archive 分支）](https://github.com/Voya9e/Clash-meta-Config/blob/archive/ConfigTiny.yaml) | 历史精简配置，已于 2026-11-30 存档并停止维护；新配置请使用 `Config.yaml`。 |
 
 ## 快速开始
 
