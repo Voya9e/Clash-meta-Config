@@ -8,16 +8,37 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `Config.yaml` | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
-| `ConfigGUI.yaml` | 界面管理配置，包含订阅提供者、代理组和分流规则；DNS、TUN、Smart 等由客户端管理。 |
+| [Config.yaml](Config.yaml) | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
+| [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；DNS、TUN、Smart 等由客户端管理。 |
 | [ConfigTiny.yaml（archive 分支）](https://github.com/Voya9e/Clash-meta-Config/blob/archive/ConfigTiny.yaml) | 历史精简配置，已于 2026-11-30 存档并停止维护。 |
 
-## ConfigGUI.yaml 快速开始
+## 如何选择
 
-1. 下载或克隆本仓库。
-2. 用文本编辑器打开 `ConfigGUI.yaml`，在 `proxy-providers` 中填写 `A` 的订阅地址；如需使用第二个订阅，也填写 `B`。
-3. 如果只配置一个订阅，同时从上方 `use` 列表和 `proxy-providers` 中移除 `B`。
-4. 按下面的说明检查客户端设置，再将填好订阅的文件作为本地配置导入并选择 **规则模式**。
+- 希望在 YAML 中管理 DNS、TUN 和内核参数，使用 `Config.yaml`。
+- 希望由 OpenClash 或 Clash Party 的界面管理这些设置，使用 `ConfigGUI.yaml`。下方客户端设置说明针对这份配置。
+
+两份配置都需要填写自己的订阅地址，导入时选择其中一份使用。
+
+## 快速开始
+
+### 共用步骤
+
+1. 下载选定的配置文件。
+2. 在 `proxy-providers` 中填写 `A.url`；如需第二个订阅，再填写 `B.url`。
+3. 只用一个订阅时，同时从 `use` 列表和 `proxy-providers` 中移除 `B`。
+4. 完成对应配置的设置后，作为本地配置导入客户端并选择 **规则模式**。
+
+请勿把包含个人订阅令牌的配置公开上传或分享。
+
+### Config.yaml
+
+文件包含 DNS、TUN、嗅探、监听端口、Geo 数据和 Smart 相关参数；使用客户端覆写时，请核对最终生效配置。
+
+当前 TUN 默认关闭，DNS 配置为 Fake-IP 模式。自动选点组的类型仍为 `url-test`；仅填写 LightGBM 参数不会将组变成 Smart。使用支持 Smart 的内核后，可通过客户端转换，或将 `use: &use` 中的 `type` 改为 `smart`。带 👉 的手动地区组仍使用 `select`。
+
+### ConfigGUI.yaml
+
+订阅填写方式同上。导入前，按下表配置客户端管理的运行参数。
 
 ## ConfigGUI.yaml 客户端设置
 
@@ -36,29 +57,31 @@
 - GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
 - GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)
 
-请勿把包含个人订阅令牌的配置公开上传或分享。
+## 历史存档
+
+`ConfigTiny.yaml` 已从 `main` 移至 [archive 分支](https://github.com/Voya9e/Clash-meta-Config/tree/archive)，停止维护。旧地址 `main/ConfigTiny.yaml` 已失效；如需继续获取历史文件，请使用 [存档 Raw 地址](https://raw.githubusercontent.com/Voya9e/Clash-meta-Config/archive/ConfigTiny.yaml)。
 
 ## 分流与策略组
 
 配置按用途组织策略组，方便在客户端中选择节点：
 
-- **金融**：PayPal、Crypto
+- **金融**：PayPal、BankHK、Crypto
 - **AI**：AI 服务及 Apple Intelligence / Siri 相关域名
-- **视频**：YouTube、Twitch、TikTok；X 的 `video.twimg.com` 视频流量交由 YouTube 策略组处理
+- **视频与下载**：YouTube、Twitch、X 的 `video.twimg.com` 视频流量及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
 - **其他服务**：Telegram、GitHub、OneDrive、游戏和 X
 - **平台与兜底**：Google、Apple、Microsoft、国内直连及漏网之鱼
 - **地区节点**：香港、台湾、韩国、日本、美国、新加坡及其他地区
 
 哔哩哔哩和巴哈姆特策略组放在服务组末尾。启用哔哩哔哩代理可能影响部分版权视频的可用性或播放速度。
 
-具体匹配顺序以 `ConfigGUI.yaml` 的 `rules` 列表为准；规则从上到下匹配，较具体的规则应放在较宽泛的规则之前。
+具体匹配顺序以所用配置文件的 `rules` 列表为准；规则从上到下匹配，较具体的规则应放在较宽泛的规则之前。
 
 ## 自定义提示
 
-- 主要可调整内容集中在 `ConfigGUI.yaml` 的“基础配置”区域。
+- 订阅与自动选点组设置位于两份配置的“基础配置”区域；分流行为通过 `proxy-groups` 和 `rules` 调整。
 - 代理组名称需要与规则中使用的策略组名称一致。
 - 如果修改了订阅提供者名称，也要同步更新 `use` 列表。
-- 规则集按 YAML 中的地址更新，Geo 数据按客户端设置更新。
+- 规则集按 YAML 中的地址更新；`Config.yaml` 提供 Geo 数据设置，`ConfigGUI.yaml` 的 Geo 数据由客户端管理。
 
 ## 致谢
 
