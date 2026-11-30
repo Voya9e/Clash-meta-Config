@@ -72,7 +72,7 @@ pp: &p
     # 节点自动切换差值，单位为毫秒
     tolerance: 100
   # 替代已移除的全局指纹，仅对支持 uTLS 的订阅节点设置随机指纹
-  override:
+  override: &provider-override
     override-expr:
       - '. |= (select(.type == "vmess" or .type == "vless" or .type == "trojan" or .type == "anytls") | .client-fingerprint = "random")'
 
@@ -121,11 +121,19 @@ proxy-providers:
     <<: *p
     path: ./proxy_provider/A.yaml
     url: ""
+    # 添加机场节点名称前缀，方便手动修改 Smart 内核下的机场权重
+    override:
+      <<: *provider-override
+      additional-prefix: "[A] "
 
   B:
     <<: *p
     path: ./proxy_provider/B.yaml
     url: ""
+    # 添加机场节点名称前缀，方便手动修改 Smart 内核下的机场权重
+    override:
+      <<: *provider-override
+      additional-prefix: "[B] "
 
 #  本地配置:
 #    <<: *p
