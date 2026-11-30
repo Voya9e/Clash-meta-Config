@@ -105,6 +105,14 @@ rule-providers:
     path: ./rule_provider/AWAvenue-Ads.yaml
     url: "https://ghfast.top/https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/refs/heads/main/Filters/AWAvenue-Ads-Rule-Clash-Classical.yaml"
     interval: 600
+  # Google Play 商店、API 和部分下载 CDN
+  GooglePlay:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule_provider/google-play.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.mrs
+    interval: 86400
   # Apple 细分规则（Sukka Ruleset）
   AppleIntelligence:
     type: http
@@ -275,6 +283,8 @@ rules:
   - GEOIP,twitter,X
   - GEOSITE,category-game-platforms-download,DIRECT
   - GEOSITE,category-games-!cn,GAME
+  # Google Play 和流媒体共用 Stream 策略，优先于通用 Google 规则
+  - RULE-SET,GooglePlay,Stream
   # Google
   - GEOSITE,google-cn,Google # Google CN 不走代理会导致香港等地区节点 Play Store 异常
   - GEOSITE,google,Google
