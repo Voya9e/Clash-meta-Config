@@ -146,7 +146,7 @@ rule-providers:
   # 由于 Anti-AD 误杀率高，本项目已在 1.11-241024 版本更换秋风广告规则
   AWAvenue-Ads:
     type: http
-    behavior: domain
+    behavior: classical
     format: yaml
     # path可为空(仅限clash.meta 1.15.0以上版本)
     path: ./rule_provider/AWAvenue-Ads.yaml
