@@ -202,7 +202,7 @@ proxy-groups:
   - { name: Microsoft, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
   # 哔哩哔哩和巴哈姆特放在服务组末尾
   # bilibili打开之后会代理全站流量，可能导致部分版权视频反而无法播放或视频播放速度缓慢
-  - { name: 哔哩哔哩, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
+  - { name: 哔哩哔哩, <<: *pr, proxies: [DIRECT, 自动选择, 香港, 台湾, 韩国, 日本, 美国, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉美国, 👉新加坡, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"}
   - { name: 巴哈姆特, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
 
   # 分隔,下面是地区分组
