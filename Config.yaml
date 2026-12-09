@@ -489,8 +489,8 @@ rules:
   # Apple Intelligence 与 iCloud Private Relay 分开处理
   - RULE-SET,iCloudPrivateRelay,Apple
   # 视频相关
-  # YouTube、Twitch 与 X 视频统一走 Stream 策略组
-  - DOMAIN-SUFFIX,video.twimg.com,Stream
+  # YouTube、Twitch 与 X CDN 资源统一走 Stream 策略组
+  - DOMAIN-SUFFIX,twimg.com,Stream
   - GEOSITE,youtube,Stream
   - GEOSITE,twitch,Stream
   # - GEOSITE,netflix,NETFLIX
