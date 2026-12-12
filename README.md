@@ -1,6 +1,6 @@
 # Clash-meta-Config
 
-一份面向 OpenClash 和 Clash Party 的 [Mihomo（Clash Meta）](https://github.com/MetaCubeX/mihomo) 分流配置。配置基于 [liuran001 的 mihomo 懒人配置](https://gist.github.com/liuran001/5ca84f7def53c70b554d3f765ff86a33) 修改；感谢原作者的整理与维护。
+一份面向 **OpenClash**、**Clash Verge Rev**、**Clash Party** 和 **FlClash** 的 [Mihomo（Clash Meta）](https://github.com/MetaCubeX/mihomo) 分流配置。配置基于 [liuran001 的 mihomo 懒人配置](https://gist.github.com/liuran001/5ca84f7def53c70b554d3f765ff86a33) 修改；感谢原作者的整理与维护。
 
 > 使用前请先填写自己的机场订阅地址。仓库中的订阅地址留空，不包含可直接使用的代理节点。
 
@@ -15,7 +15,7 @@
 ## 如何选择
 
 - 希望在 YAML 中管理 DNS、TUN 和内核参数，使用 `Config.yaml`。
-- 希望由 OpenClash 或 Clash Party 的界面管理这些设置，使用 `ConfigGUI.yaml`。下方客户端设置说明针对这份配置。
+- 希望由客户端界面（如 OpenClash、Clash Party、FlClash）管理这些设置，使用 `ConfigGUI.yaml`。各客户端的具体选型与参数见下方「客户端推荐设置」。
 
 两份配置都需要填写自己的订阅地址，导入时选择其中一份使用。
 
@@ -38,24 +38,127 @@
 
 ### ConfigGUI.yaml
 
-订阅填写方式同上。导入前，按下表配置客户端管理的运行参数。
+订阅填写方式同上。导入前，请先按下方对应客户端的推荐设置配置运行参数。
 
-## ConfigGUI.yaml 客户端设置
+## 客户端推荐设置
 
-| 设置 | OpenClash | Clash Party |
+### 配置文件选型总览
+
+| 客户端 | 推荐配置文件 | 原因 |
 | --- | --- | --- |
-| 端口、局域网访问、控制面板 | 使用插件的运行设置。 | 使用内核设置，按需开启局域网访问和外部控制。 |
-| DNS、TUN、域名嗅探 | 在运行模式和覆写设置中选择 DNS 工作模式、接管方式、上游 DNS 与嗅探。 | 使用内核设置管理 DNS 和嗅探。如之前关闭过 DNS 或嗅探覆写，请在需要对应功能时重新开启。使用虚拟网卡时，在界面配置 TUN。 |
-| Smart | 使用 Smart 内核时，可在覆写设置中启用 Smart 自动切换，并配置 LightGBM、ASN、采集等选项。 | 使用 Smart 内核时，可开启 Smart 覆写，将自动测速组转换为 Smart。 |
+| **OpenClash** | `ConfigGUI.yaml` | OpenClash 启动时会按插件界面覆写 DNS、端口、嗅探、Geo 和 Smart 参数，使用 `ConfigGUI.yaml` 可避免与 YAML 冲突。 |
+| **Clash Party** | `ConfigGUI.yaml` | 界面原生管理 DNS、TUN、嗅探、Geo 和 Smart 覆写；如偏好纯 YAML 管理，也可用 `Config.yaml` 并关闭界面覆写。 |
+| **Clash Verge Rev** | `Config.yaml` | 默认直接沿用 YAML 中的 DNS、嗅探与 `geodata-mode`；若用 `ConfigGUI.yaml`，需在「全局扩展覆写配置」中自行补齐这些项。 |
+| **FlClash** | `ConfigGUI.yaml`（开启界面 DNS 覆写）或 `Config.yaml`（关闭界面 DNS 覆写） | FlClash 自带较强的界面覆写，二选一即可，避免客户端 DNS 覆写与 YAML 内 DNS 配置互相冲突。 |
 
-此前在 YAML 里设置的专用上游 DNS、Fake-IP 范围和过滤策略需要在对应客户端配置。旧过滤列表中的 `'*'` 会匹配所有域名，使用 Fake-IP 黑名单模式时会让所有域名返回真实 IP。
+### 所有客户端共用前提（必看）
 
-### Geo 数据
+1. **运行模式**：选择 **规则模式（Rule）**。
+2. **必须启用 GeoData 模式（`geodata-mode: true`）**：
+   - 本仓库的 `GEOIP` 规则用到了 `CN`、`google`、`twitter` 和 `telegram`（服务类 `GEOIP` 均已配置 `no-resolve`，避免 Fake-IP 模式下触发多余本地 DNS 解析）。
+   - 如果客户端关闭 DAT 模式而使用仅含中国 IP 的精简 `Country.mmdb`，`GEOIP,google / twitter / telegram` 会全部失效（条目数为 `0`），导致 Google、Telegram 等纯 IP 连接落入 `漏网之鱼` 或直连。
+   - 推荐使用完整版数据库（已有可访问的镜像也可以使用）：
+     - GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
+     - GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)
+3. **开启域名嗅探（Sniffer）**：建议至少启用 `TLS` 与 `HTTP`（按需启用 `QUIC` 和 `parse-pure-ip`），确保透明代理或 TUN 模式下能还原域名命中 `GEOSITE` 与 `RULE-SET`。
+4. **规则集拉取**：配置包含远程 `rule-providers`（`AWAvenue-Ads`、`GooglePlay`、`Apple*`、`OneDrive` 等），首次启动后建议确认规则集已正常拉取（非空）。
+5. **Smart 内核说明**：两份配置默认使用 `type: url-test` 以兼容官方 Mihomo 内核；`proxy-providers` 已预留 `[A] `、`[B] ` 前缀，切换为 Smart 内核后可直接按前缀设置 `policy-priority`（如 `A:2.0;B:0.5`）。
 
-这份配置的 `GEOIP` 规则用到 `CN`、`google`、`twitter` 和 `telegram`。在两个客户端的 Geo 设置中启用 DAT 模式，使用完整的 `geoip.dat` 和 `geosite.dat`，然后更新数据库。已有可访问的镜像也可以使用。
+---
 
-- GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
-- GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)
+### 1. OpenClash（OpenWrt 软路由）
+
+推荐使用 **`ConfigGUI.yaml`**，核心界面设置如下：
+
+- **模式与内核**
+  - 运行模式：`Fake-IP（增强 / 混合）`；代理模式：`Rule`。
+  - 内核：推荐使用 **Smart 内核**（或 Meta 内核）；`find-process-mode` 设为 **`off`**（路由器端无法获取终端进程名）。
+  - 建议开启 **绕过中国大陆 IP**、**启用规则代理**（保证规则集和 Geo 数据库可通过代理正常更新）、**TCP 并发** 与 **统一延迟**。
+- **Geo 数据库（关键）**
+  - **务必开启「使用 GeoIP Dat 数据库」**（写入 `geodata-mode: true`），不要只依赖精简 `Country.mmdb`。
+  - 开启 `GeoIP.dat`、`GeoSite.dat` 自动更新；使用 Smart 内核且开启 `prefer-asn` 时，一并启用 `GeoIP ASN` 数据库自动更新。
+- **DNS 设置**
+  - 开启本地 DNS 劫持与 `respect-rules`（遵守规则）。
+  - `nameserver` 建议仅保留国内 DNS（如 `114.114.114.114`、`119.29.29.29`、阿里 / 腾讯 DoH），**避免混入直连出境的明文 `8.8.8.8:53` / `1.1.1.1:53`**（UDP 53 直连易超时或被抢答污染）；海外解析交给 `fallback` 的加密 DoH（如 Cloudflare / Google DoH）。
+  - Fake-IP 过滤使用国内域名集（如 `oc-cn-domain`）或常规直连域名列表，**切勿保留 `'*'`**（`'*'` 会使所有域名退化为真实 IP）。
+- **域名嗅探**
+  - 开启 **Meta 域名嗅探** 与 **纯 IP 解析（`parse-pure-ip`）**，协议开启 `TLS`、`HTTP`、`QUIC`。
+- **Smart 设置（使用 Smart 内核时）**
+  - 开启 **Smart 自动切换**（自动将 `url-test` 转为 `smart`），按需开启 **LightGBM 模型自动更新**、**ASN 优先（`prefer-asn`）**，并在策略优先级中按机场前缀配置权重。
+- **可选注意**
+  - 本配置未拆分独立的 Netflix / Disney+ / HBO 策略组，如不需要 OpenClash 每 10 分钟探测并切换 `漏网之鱼`，建议关闭「流媒体解锁自动切换」。
+
+---
+
+### 2. Clash Party（原 Mihomo Party，Windows / macOS / Linux）
+
+推荐使用 **`ConfigGUI.yaml`**，核心界面设置如下：
+
+- **内核与基础设置**
+  - 可选用官方 Mihomo 或内置 **Smart 内核**；桌面端 `find-process-mode` 保持 **`strict`**。
+  - 按需开启局域网访问、外部控制、TCP 并发与统一延迟。
+- **Geo 数据库**
+  - 在 **内核设置 / Geo 数据库** 中开启 **GeoData 模式（DAT）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并开启自动更新。
+- **DNS 设置**
+  - 开启 DNS 覆写，增强模式选择 **`fake-ip`**，开启 **遵守规则（`respect-rules`）**。
+  - `nameserver` 配置国内加密 DNS（如 `https://doh.pub/dns-query`、`https://dns.alidns.com/dns-query`），海外 / 默认域名走加密 DoH/DoT（如 `https://dns.cloudflare.com/dns-query`、`https://dns.google/dns-query`）。
+  - 确认 `fake-ip-filter` 中**不含 `'*'`**，仅保留局域网（`+.lan`、`+.local`）及需要真实 IP 的白名单域名。
+- **域名嗅探**
+  - 开启 **域名嗅探**，启用 `TLS`、`HTTP`、`QUIC` 及 `parse-pure-ip`。
+- **代理接管方式**
+  - 仅浏览器上网可用 **系统代理**；如需同时接管 OneDrive 客户端、Telegram 桌面端、终端或游戏流量，推荐开启 **虚拟网卡（TUN）**（堆栈选 `system` 或 `mixed`，开启自动路由与 DNS 劫持）。
+- **Smart 设置（使用 Smart 内核时）**
+  - 开启 Smart 覆写将 `url-test` 自动转换为 `smart`，并按需启用 LightGBM 与 ASN 优先。
+
+---
+
+### 3. Clash Verge Rev（Windows / macOS / Linux）
+
+推荐使用 **`Config.yaml`**（填入订阅后基本开箱即用），核心检查与设置如下：
+
+- **导入与 GeoData 模式**
+  - `Config.yaml` 已内置 `geodata-mode: true`、`sniffer` 与完整 `dns` 配置。
+  - 导入后在 **设置 → 杂项 / GeoData** 中手动点击更新一次 `geoip.dat` 与 `geosite.dat`。
+  - 若 `Config.yaml` 内默认的 `ghproxy.net` 镜像下载失败，可在配置文件或 **全局扩展覆写配置** 中将 `geox-url` 替换为 `https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/...` 或直连 GitHub Releases。
+- **Fake-IP 过滤调整（重要）**
+  - `Config.yaml` 的 `fake-ip-filter` 中默认保留了上游模板的 `'*'`；在 Clash Verge Rev 启用 **TUN + Fake-IP** 时，**建议删除或注释掉 `'*'`**（仅保留 `+.lan`、`+.local` 等必要项），否则 Fake-IP 不会生效。
+- **代理接管与进程模式**
+  - 桌面端保持 `find-process-mode: strict`。
+  - 如需接管 OneDrive、Telegram、命令行和游戏流量，安装并启用 **服务模式（Service Mode）** 后开启 **TUN 模式**（堆栈推荐 `system` 或 `mixed`，开启严格路由 / DNS 劫持）。
+- **如果改用 `ConfigGUI.yaml`**
+  - 需在 **设置 → 全局扩展覆写配置** 中自行补充 `geodata-mode: true`、`sniffer` 和 `dns` 配置，否则会缺少 DNS 与嗅探参数。
+- **Smart 内核（可选）**
+  - 若手动替换为 Smart 内核，可将 `Config.yaml` 中 `use: &use` 的 `type: url-test` 改为 `type: smart`，或通过全局扩展脚本统一替换。
+
+---
+
+### 4. FlClash（Android / Windows / macOS / Linux）
+
+FlClash 的界面覆写权重较高，建议以下两种方式二选一：
+
+- **方式 A（推荐，省心）：导入 `ConfigGUI.yaml` + 使用界面覆写**
+  - 在 FlClash 设置中开启 **覆写 DNS**：模式选择 **`fake-ip`**，开启 **遵守规则（`respect-rules`）**，国内 `nameserver` 填入 `https://doh.pub/dns-query`、`https://dns.alidns.com/dns-query`，海外 / Fallback 填入 `https://dns.cloudflare.com/dns-query`、`https://dns.google/dns-query`。
+  - 确认 `fake-ip-filter` 不含 `'*'`。
+- **方式 B：导入 `Config.yaml` + 关闭界面 DNS 覆写**
+  - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns` 与 `nameserver-policy`（同样建议移除 `Config.yaml` 中 `fake-ip-filter` 里的 `'*'`）。
+- **Geo 数据库与嗅探（两种方式均必做）**
+  - 在设置 / 覆写中确保开启 **GeoData 模式（`geodata-mode: true`）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并手动更新一次。
+  - 确保开启 **域名嗅探（Sniffer）**（`TLS`、`HTTP`、`QUIC`）。
+- **移动端（Android）专项建议**
+  - 使用 VPN / TUN 模式接管流量，开启「绕过局域网」，按需将国内银行、政务类 App 加入分应用绕过列表。
+  - 若移动网络环境下 IPv6 导致分流异常或延迟变高，可在设置中关闭 IPv6。
+  - 配置文件已设置 `keep-alive-interval: 1800`，有助于减少移动端后台心跳耗电。
+
+---
+
+### 配置后快速自检
+
+- **规则检查**：在客户端「规则」页面确认 `GEOIP,telegram`、`GEOIP,twitter`、`GEOIP,google`、`GEOIP,CN` 条目数均大于 `0`（若为 `0`，说明未正确启用 `GeoIP.dat` 模式）。
+- **规则集检查**：在「规则集 / Providers」页面确认 `OneDrive`（18 条）、`AWAvenue-Ads`、`GooglePlay`、`Apple*` 均已拉取成功且条目数非空。
+- **分流验证**：
+  - OneDrive 下载连接（`my.microsoftpersonalcontent.com`、`*.sharepoint.com`、`onedrive*.blob.core.windows.net`）应命中 `OneDrive`；
+  - Telegram 客户端纯 IP 连接应命中 `Telegram`；
+  - Apple 常规服务直连，Apple Intelligence 命中 `AI`。
 
 ## 历史存档
 
@@ -67,7 +170,7 @@
 
 - **金融**：PayPal、BankHK、Crypto
 - **AI**：AI 服务及 Apple Intelligence / Siri 相关域名
-- **视频与下载**：YouTube、Twitch、X 的 `video.twimg.com` 视频流量及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
+- **视频与下载**：YouTube、Twitch、X 的 `twimg.com` 资源及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
 - **其他服务**：Telegram、GitHub、OneDrive、游戏和 X
 - **平台与兜底**：Google、Apple、Microsoft、国内直连及漏网之鱼
 - **地区节点**：香港、台湾、韩国、日本、美国、新加坡及其他地区
