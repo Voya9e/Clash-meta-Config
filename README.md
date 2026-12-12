@@ -52,7 +52,7 @@
 
 ### Geo 数据
 
-这份配置的 `GEOIP` 规则用到 `CN`、`google` 和 `twitter`。在两个客户端的 Geo 设置中启用 DAT 模式，使用完整的 `geoip.dat` 和 `geosite.dat`，然后更新数据库。已有可访问的镜像也可以使用。
+这份配置的 `GEOIP` 规则用到 `CN`、`google`、`twitter` 和 `telegram`。在两个客户端的 Geo 设置中启用 DAT 模式，使用完整的 `geoip.dat` 和 `geosite.dat`，然后更新数据库。已有可访问的镜像也可以使用。
 
 - GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
 - GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)

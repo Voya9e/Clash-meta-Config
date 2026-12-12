@@ -512,8 +512,9 @@ rules:
   - DOMAIN,skyapi.live.net,OneDrive
   - GEOSITE,onedrive,OneDrive
   - GEOSITE,telegram,Telegram
+  - GEOIP,telegram,Telegram,no-resolve
   - GEOSITE,twitter,X
-  - GEOIP,twitter,X
+  - GEOIP,twitter,X,no-resolve
   # - GEOSITE,ehentai,ehentai
   # - GEOSITE,spotify,Spotify
   # - GEOSITE,pixiv,Pixiv
@@ -526,7 +527,7 @@ rules:
   # Google
   - GEOSITE,google-cn,Google # Google CN 不走代理会导致香港等地区节点 Play Store 异常
   - GEOSITE,google,Google
-  - GEOIP,google,Google
+  - GEOIP,google,Google,no-resolve
   # Apple 中国区及中国大陆 CDN 直连
   - RULE-SET,AppleCDN,DIRECT
   - RULE-SET,AppleCN,DIRECT
