@@ -9,8 +9,12 @@
 | 文件 | 说明 |
 | --- | --- |
 | [Config.yaml](Config.yaml) | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
-| [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；DNS、TUN、Smart 等由客户端管理。 |
+| [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；已包含 DNS 上游分流，DNS 监听、增强模式、TUN、Smart 等由客户端管理。 |
 | [archive/ConfigTiny.yaml](archive/ConfigTiny.yaml) | 历史配置，已存档，停止维护（2026-11-30）。 |
+
+## DNS 分流
+
+两份配置均将默认解析交给经“自动选择”组访问的 Cloudflare 和 Google DoH。国内域名（`geosite:cn`）使用直连阿里 DoH，DNS 引导及代理节点域名也使用阿里 DoH。没有配置并发 fallback。请确保“自动选择”组有可用节点，并检查客户端覆写后的有效配置。
 
 ## 如何选择
 
@@ -48,7 +52,7 @@
 | --- | --- | --- |
 | **OpenClash** | `ConfigGUI.yaml` | OpenClash 启动时会按插件界面覆写 DNS、端口、嗅探、Geo 和 Smart 参数，使用 `ConfigGUI.yaml` 可避免与 YAML 冲突。 |
 | **Clash Party** | `ConfigGUI.yaml` | 界面原生管理 DNS、TUN、嗅探、Geo 和 Smart 覆写；如偏好纯 YAML 管理，也可用 `Config.yaml` 并关闭界面覆写。 |
-| **Clash Verge Rev** | `Config.yaml` | 默认直接沿用 YAML 中的 DNS、嗅探与 `geodata-mode`；若用 `ConfigGUI.yaml`，需在「全局扩展覆写配置」中自行补齐这些项。 |
+| **Clash Verge Rev** | `Config.yaml` | 默认直接沿用 YAML 中的 DNS、嗅探与 `geodata-mode`；若用 `ConfigGUI.yaml`，需在「全局扩展覆写配置」中补充嗅探、Geo 和 DNS 监听及增强模式。 |
 | **FlClash** | `ConfigGUI.yaml`（开启界面 DNS 覆写）或 `Config.yaml`（关闭界面 DNS 覆写） | FlClash 自带较强的界面覆写，二选一即可，避免客户端 DNS 覆写与 YAML 内 DNS 配置互相冲突。 |
 
 ### 所有客户端共用前提（必看）
@@ -81,7 +85,7 @@
   - 开启 `GeoIP.dat`、`GeoSite.dat` 自动更新；使用 Smart 内核且开启 `prefer-asn` 时，一并启用 `GeoIP ASN` 数据库自动更新。
 - **DNS 设置**
   - 开启本地 DNS 劫持与 `respect-rules`（遵守规则）。
-  - `nameserver` 建议仅保留国内 DNS（如 `114.114.114.114`、`119.29.29.29`、阿里 / 腾讯 DoH），**避免混入直连出境的明文 `8.8.8.8:53` / `1.1.1.1:53`**（UDP 53 直连易超时或被抢答污染）；海外解析交给 `fallback` 的加密 DoH（如 Cloudflare / Google DoH）。
+  - 关闭自定义 DNS 上游覆写和追加 WAN DNS，保留配置内的 `nameserver`、`nameserver-policy` 和 `proxy-server-nameserver`。
   - Fake-IP 过滤使用国内域名集（如 `oc-cn-domain`）或常规直连域名列表，**切勿保留 `'*'`**（`'*'` 会使所有域名退化为真实 IP）。
 - **域名嗅探**
   - 开启 **Meta 域名嗅探** 与 **纯 IP 解析（`parse-pure-ip`）**，协议开启 `TLS`、`HTTP`、`QUIC`。
@@ -103,7 +107,7 @@
   - 在 **内核设置 / Geo 数据库** 中开启 **GeoData 模式（DAT）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并开启自动更新。
 - **DNS 设置**
   - 开启 DNS 覆写，增强模式选择 **`fake-ip`**，开启 **遵守规则（`respect-rules`）**。
-  - `nameserver` 配置国内加密 DNS（如 `https://doh.pub/dns-query`、`https://dns.alidns.com/dns-query`），海外 / 默认域名走加密 DoH/DoT（如 `https://dns.cloudflare.com/dns-query`、`https://dns.google/dns-query`）。
+  - 在覆写中复制 YAML 的完整 DNS 上游和分流策略，避免覆盖代理组标记。
   - 确认 `fake-ip-filter` 中**不含 `'*'`**，仅保留局域网（`+.lan`、`+.local`）及需要真实 IP 的白名单域名。
 - **域名嗅探**
   - 开启 **域名嗅探**，启用 `TLS`、`HTTP`、`QUIC` 及 `parse-pure-ip`。
@@ -128,7 +132,7 @@
   - 桌面端保持 `find-process-mode: strict`。
   - 如需接管 OneDrive、Telegram、命令行和游戏流量，安装并启用 **服务模式（Service Mode）** 后开启 **TUN 模式**（堆栈推荐 `system` 或 `mixed`，开启严格路由 / DNS 劫持）。
 - **如果改用 `ConfigGUI.yaml`**
-  - 需在 **设置 → 全局扩展覆写配置** 中自行补充 `geodata-mode: true`、`sniffer` 和 `dns` 配置，否则会缺少 DNS 与嗅探参数。
+  - 需在 **设置 → 全局扩展覆写配置** 中自行补充 `geodata-mode: true`、`sniffer` 和 `dns` 的监听及增强模式，保留已有上游策略。
 - **Smart 内核（可选）**
   - 若手动替换为 Smart 内核，可将 `Config.yaml` 中 `use: &use` 的 `type: url-test` 改为 `type: smart`，或通过全局扩展脚本统一替换。
 
@@ -139,7 +143,7 @@
 FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 - **方式 A（推荐，省心）：导入 `ConfigGUI.yaml` + 使用界面覆写**
-  - 在 FlClash 设置中开启 **覆写 DNS**：模式选择 **`fake-ip`**，开启 **遵守规则（`respect-rules`）**，国内 `nameserver` 填入 `https://doh.pub/dns-query`、`https://dns.alidns.com/dns-query`，海外 / Fallback 填入 `https://dns.cloudflare.com/dns-query`、`https://dns.google/dns-query`。
+  - 如开启 DNS 覆写，请同步 YAML 中的 DNS 分流和代理组标记。界面不支持时使用方式 B。
   - 确认 `fake-ip-filter` 不含 `'*'`。
 - **方式 B：导入 `Config.yaml` + 关闭界面 DNS 覆写**
   - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns` 与 `nameserver-policy`（同样建议移除 `Config.yaml` 中 `fake-ip-filter` 里的 `'*'`）。
