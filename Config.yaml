@@ -296,34 +296,22 @@ dns:
     - '*'
     - '+.lan'
     - '+.local'
+  respect-rules: true
+  # 仅使用 IP 形式的加密引导地址，避免解析上游自身时循环
   default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-    - 114.114.114.114
-    - '[2402:4e00::]'
-    - '[2400:3200::1]'
-  nameserver:
-    # 单引号部分为DoT通过“自动选择”节点代理查询，代理后出现。示例：'tls://8.8.4.4#自动选择'
-    - 'tls://8.8.4.4#自动选择'
-    - 'tls://1.0.0.1#自动选择'
-    - 'tls://[2001:4860:4860::8844]#自动选择'
-    - 'tls://[2606:4700:4700::1001]#自动选择'
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
   proxy-server-nameserver:
-    - https://doh.pub/dns-query
-  direct-nameserver:
-    - https://doh.pub/dns-query
-    - https://dns.alidns.com/dns-query
-  direct-nameserver-follow-policy: false
-
-  #clash-meta内核使用
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+  # 默认查询经代理发送，不向国内上游并发查询境外域名
+  nameserver:
+    - 'https://1.1.1.1/dns-query#自动选择'
+    - 'https://8.8.8.8/dns-query#自动选择'
   nameserver-policy:
-    "geosite:cn,private":
-      - https://doh.pub/dns-query
-      - https://dns.alidns.com/dns-query
-  
-  #stash报错请注释掉上面的nameserver-policy，并使用下面的nameserver-policy
-  #nameserver-policy:
-  #  'geosite:cn,private': https://223.5.5.5/dns-query#h3=true https://223.6.6.6/dns-query#h3=true
+    'geosite:cn':
+      - 'https://223.5.5.5/dns-query#DIRECT'
+      - 'https://223.6.6.6/dns-query#DIRECT'
 
 # 多入站端口设置
 # listeners:
