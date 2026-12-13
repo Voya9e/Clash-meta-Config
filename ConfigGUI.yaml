@@ -19,7 +19,7 @@
 # 虚空终端 (Clash Meta) Docs 地址: https://wiki.metacubex.one
 # 不理解的地方不要乱动，如果你是小白，请按下 `Ctrl + F` 搜索 `基础配置`，只修改此部分
 
-# 此配置供 OpenClash 和 Clash Party 共用。客户端负责 DNS、TUN、嗅探、
+# 此配置供 OpenClash 和 Clash Party 共用。客户端负责 DNS 监听、增强模式、TUN、嗅探、
 # 监听端口、Geo 数据和 Smart 设置，导入前请参照 README 配置。
 
 # 分组
@@ -181,6 +181,26 @@ ntp:
   server: time.apple.com
   port: 123
   interval: 30
+
+# 客户端管理 DNS 监听及增强模式，保留下列上游分流设置
+dns:
+  enable: true
+  respect-rules: true
+  # 仅使用 IP 形式的加密引导地址，避免解析上游自身时循环
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+  # 默认查询经代理发送，不向国内上游并发查询境外域名
+  nameserver:
+    - 'https://1.1.1.1/dns-query#自动选择'
+    - 'https://8.8.8.8/dns-query#自动选择'
+  nameserver-policy:
+    'geosite:cn':
+      - 'https://223.5.5.5/dns-query#DIRECT'
+      - 'https://223.6.6.6/dns-query#DIRECT'
 
 proxies: []
 
