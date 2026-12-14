@@ -291,7 +291,6 @@ rules:
   - DOMAIN-SUFFIX,hkbea.com,BankHK
   - DOMAIN-SUFFIX,icbcasia.com,BankHK
   - DOMAIN-SUFFIX,asia.ccb.com,BankHK
-  - DOMAIN-SUFFIX,online.asia.ccb.com,BankHK
   - DOMAIN-SUFFIX,ocbc.com.hk,BankHK
   - DOMAIN-SUFFIX,dahsing.com,BankHK
   - DOMAIN-SUFFIX,welab.bank,BankHK
