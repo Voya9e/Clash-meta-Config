@@ -293,17 +293,25 @@ dns:
   enhanced-mode: fake-ip
   fake-ip-range: 28.0.0.1/8
   fake-ip-filter:
-    - '*'
     - '+.lan'
     - '+.local'
+    - 'geosite:private'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
   respect-rules: true
-  # 仅使用 IP 形式的加密引导地址，避免解析上游自身时循环
+  # 仅使用国内纯 IP DoH（阿里云 + 腾讯 DNSPod），避免解析上游自身时循环并提供跨厂商冗余
   default-nameserver:
     - https://223.5.5.5/dns-query
-    - https://223.6.6.6/dns-query
+    - https://1.12.12.12/dns-query
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
-    - https://223.6.6.6/dns-query
+    - https://1.12.12.12/dns-query
+  # DIRECT 规则命中的直连域名（含 AppleCN/CDN/Services、microsoft@cn、游戏下载等）使用国内 DoH，确保拿到就近国内 CDN IP
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
   # 默认查询经代理发送，不向国内上游并发查询境外域名
   nameserver:
     - 'https://1.1.1.1/dns-query#自动选择'
@@ -311,7 +319,7 @@ dns:
   nameserver-policy:
     'geosite:cn':
       - 'https://223.5.5.5/dns-query#DIRECT'
-      - 'https://223.6.6.6/dns-query#DIRECT'
+      - 'https://1.12.12.12/dns-query#DIRECT'
 
 # 多入站端口设置
 # listeners:
@@ -526,10 +534,10 @@ rules:
   # Microsoft
   - GEOSITE,microsoft@cn,DIRECT
   - GEOSITE,microsoft,Microsoft
-  # 国内及兜底
+  # 国内及兜底（海外域名规则置于 GEOIP,CN 之前，避免触发多余本地 DNS 预解析或被误判直连）
   - GEOSITE,CN,DIRECT
-  - GEOIP,CN,DIRECT
   - GEOSITE,geolocation-!cn,漏网之鱼
+  - GEOIP,CN,DIRECT
   # 绕过局域网地址
   - IP-CIDR,10.0.0.0/8,DIRECT
   - IP-CIDR,172.16.0.0/12,DIRECT

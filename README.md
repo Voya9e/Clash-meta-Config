@@ -14,7 +14,7 @@
 
 ## DNS 分流
 
-两份配置均将默认解析交给经“自动选择”组访问的 Cloudflare 和 Google DoH。国内域名（`geosite:cn`）使用直连阿里 DoH，DNS 引导及代理节点域名也使用阿里 DoH。没有配置并发 fallback。请确保“自动选择”组有可用节点，并检查客户端覆写后的有效配置。
+两份配置均将默认解析交给经“自动选择”组访问的 Cloudflare 和 Google DoH。国内域名（`geosite:cn`）、直连出站解析（`direct-nameserver`，覆盖 `AppleCN` / `AppleCDN` / `AppleServices` / `microsoft@cn` 等 `DIRECT` 规则）、DNS 引导（`default-nameserver`）及代理节点域名（`proxy-server-nameserver`）均使用阿里云（`223.5.5.5`）与腾讯 DNSPod（`1.12.12.12`）双厂商纯 IP DoH，确保国内直连可达并获取就近 CDN IP。没有配置并发 fallback。请确保“自动选择”组有可用节点，并检查客户端覆写后的有效配置。
 
 ## 如何选择
 
@@ -85,7 +85,7 @@
   - 开启 `GeoIP.dat`、`GeoSite.dat` 自动更新；使用 Smart 内核且开启 `prefer-asn` 时，一并启用 `GeoIP ASN` 数据库自动更新。
 - **DNS 设置**
   - 开启本地 DNS 劫持与 `respect-rules`（遵守规则）。
-  - 关闭自定义 DNS 上游覆写和追加 WAN DNS，保留配置内的 `nameserver`、`nameserver-policy` 和 `proxy-server-nameserver`。
+  - 关闭自定义 DNS 上游覆写和追加 WAN DNS，保留配置内的 `nameserver`、`nameserver-policy`、`direct-nameserver` 和 `proxy-server-nameserver`。
   - Fake-IP 过滤使用国内域名集（如 `oc-cn-domain`）或常规直连域名列表，**切勿保留 `'*'`**（`'*'` 会使所有域名退化为真实 IP）。
 - **域名嗅探**
   - 开启 **Meta 域名嗅探** 与 **纯 IP 解析（`parse-pure-ip`）**，协议开启 `TLS`、`HTTP`、`QUIC`。
@@ -126,8 +126,8 @@
   - `Config.yaml` 已内置 `geodata-mode: true`、`sniffer` 与完整 `dns` 配置。
   - 导入后在 **设置 → 杂项 / GeoData** 中手动点击更新一次 `geoip.dat` 与 `geosite.dat`。
   - 若 `Config.yaml` 内默认的 `ghproxy.net` 镜像下载失败，可在配置文件或 **全局扩展覆写配置** 中将 `geox-url` 替换为 `https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/...` 或直连 GitHub Releases。
-- **Fake-IP 过滤调整（重要）**
-  - `Config.yaml` 的 `fake-ip-filter` 中默认保留了上游模板的 `'*'`；在 Clash Verge Rev 启用 **TUN + Fake-IP** 时，**建议删除或注释掉 `'*'`**（仅保留 `+.lan`、`+.local` 等必要项），否则 Fake-IP 不会生效。
+- **Fake-IP 过滤说明**
+  - `Config.yaml` 已移除上游模板默认的 `'*'`，仅保留局域网（`+.lan`、`+.local`、`geosite:private`）、NTP 及系统连通性检测白名单；如需对特定国内或内网域名返回真实 IP，可按需追加。
 - **代理接管与进程模式**
   - 桌面端保持 `find-process-mode: strict`。
   - 如需接管 OneDrive、Telegram、命令行和游戏流量，安装并启用 **服务模式（Service Mode）** 后开启 **TUN 模式**（堆栈推荐 `system` 或 `mixed`，开启严格路由 / DNS 劫持）。
@@ -146,7 +146,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
   - 如开启 DNS 覆写，请同步 YAML 中的 DNS 分流和代理组标记。界面不支持时使用方式 B。
   - 确认 `fake-ip-filter` 不含 `'*'`。
 - **方式 B：导入 `Config.yaml` + 关闭界面 DNS 覆写**
-  - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns` 与 `nameserver-policy`（同样建议移除 `Config.yaml` 中 `fake-ip-filter` 里的 `'*'`）。
+  - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns`、`direct-nameserver` 与 `nameserver-policy`。
 - **Geo 数据库与嗅探（两种方式均必做）**
   - 在设置 / 覆写中确保开启 **GeoData 模式（`geodata-mode: true`）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并手动更新一次。
   - 确保开启 **域名嗅探（Sniffer）**（`TLS`、`HTTP`、`QUIC`）。
@@ -183,7 +183,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 哔哩哔哩和巴哈姆特策略组放在服务组末尾。启用哔哩哔哩代理可能影响部分版权视频的可用性或播放速度。
 
-具体匹配顺序以所用配置文件的 `rules` 列表为准；规则从上到下匹配，较具体的规则应放在较宽泛的规则之前。
+具体匹配顺序以所用配置文件的 `rules` 列表为准；规则从上到下匹配，较具体的规则应放在较宽泛的规则之前。末尾将 `GEOSITE,geolocation-!cn` 置于 `GEOIP,CN` 之前，确保常规海外域名直接走代理并交由远程节点解析，减少不必要的本地 DNS 预解析与 GeoIP 误判。
 
 ## 自定义提示
 
@@ -199,4 +199,3 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 - 上游配置：[mihomo 懒人配置](https://gist.github.com/liuran001/5ca84f7def53c70b554d3f765ff86a33)
 
 如本项目对你有帮助，也欢迎为上游项目点亮 Star。
-
