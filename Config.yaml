@@ -141,6 +141,13 @@ proxy-providers:
 
 # 规则订阅
 rule-providers:
+  BankHK:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/BankHK.yaml
+    url: https://raw.githubusercontent.com/Voya9e/Rules/main/BankHK/BankHK.yaml
+    interval: 86400
   # 秋风广告拦截规则
   # https://awavenue.top
   # 由于 Anti-AD 误杀率高，本项目已在 1.11-241024 版本更换秋风广告规则
@@ -453,39 +460,7 @@ rules:
 # - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOSITE,cn))),REJECT
 # - AND,(AND,(DST-PORT,443),(NETWORK,UDP)),(NOT,((GEOIP,CN))),REJECT
   - RULE-SET,AWAvenue-Ads,REJECT
-  # BankHK: Accademia/Additional_Rule_For_Clash BankHK.yaml + BankHK_Domain.yaml
-  - DOMAIN-SUFFIX,hsbc.com.hk,BankHK
-  - DOMAIN,hk.hsbc.com,BankHK
-  - DOMAIN-SUFFIX,vam-hk.cloud1.vv1865.com,BankHK
-  - DOMAIN,mobile.eum-appdynamics.com,BankHK
-  - DOMAIN,accdn.lpsnmedia.net,BankHK
-  - DOMAIN,collect-ap-east-1.tealiumiq.com,BankHK
-  - DOMAIN-SUFFIX,sc.com.hk,BankHK
-  - DOMAIN-SUFFIX,sc.com,BankHK
-  - DOMAIN-KEYWORD,standchartbank,BankHK
-  - DOMAIN,yvn1g4-cdn-settings.appsflyersdk.com,BankHK
-  - DOMAIN,yvn1g4-launches.appsflyersdk.com,BankHK
-  - DOMAIN-SUFFIX,bochk.com,BankHK
-  - DOMAIN-SUFFIX,ocbcwhhk.com,BankHK
-  - DOMAIN-SUFFIX,hangseng.com,BankHK
-  - DOMAIN-SUFFIX,cmbwinglungbank.com,BankHK
-  - DOMAIN-SUFFIX,cncbinternational.com,BankHK
-  - DOMAIN-SUFFIX,citibank.com.hk,BankHK
-  - DOMAIN-SUFFIX,dbs.com.hk,BankHK
-  - DOMAIN-SUFFIX,ncb.com.hk,BankHK
-  - DOMAIN-SUFFIX,bank.za.group,BankHK
-  - DOMAIN-SUFFIX,za.group,BankHK
-  - DOMAIN-SUFFIX,cdn.zaticdn.com,BankHK
-  # HenryChiao bank-hk.list (2026-01-05): https://github.com/HenryChiao/the_clash_ruleset/blob/main/The_Location_rule-set/Bank_rule-set/bank-hk.list
-  - DOMAIN-SUFFIX,hkbea.com,BankHK
-  - DOMAIN-SUFFIX,icbcasia.com,BankHK
-  - DOMAIN-SUFFIX,asia.ccb.com,BankHK
-  - DOMAIN-SUFFIX,online.asia.ccb.com,BankHK
-  - DOMAIN-SUFFIX,ocbc.com.hk,BankHK
-  - DOMAIN-SUFFIX,dahsing.com,BankHK
-  - DOMAIN-SUFFIX,welab.bank,BankHK
-  - DOMAIN-SUFFIX,fusionbank.com,BankHK
-  - DOMAIN-SUFFIX,mox.com,BankHK
+  - RULE-SET,BankHK,BankHK
   # 金融相关
   - GEOSITE,paypal,PayPal
   - GEOSITE,category-cryptocurrency,Crypto
