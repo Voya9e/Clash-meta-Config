@@ -240,6 +240,7 @@ proxy-groups:
   - { name: Google, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
   # Apple 推荐走全局直连
   - { name: Apple, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
+  - { name: AppleMusic, type: select, proxies: [美国, DIRECT, 香港, 台湾, 日本, 新加坡, 韩国, 自动选择], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_Music.png" }
   # Microsoft
   - { name: Microsoft, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
   # 哔哩哔哩和巴哈姆特放在服务组末尾
@@ -317,7 +318,7 @@ rules:
   - RULE-SET,AppleIntelligence,AI
   # Apple Intelligence 与 iCloud Private Relay 分开处理
   - RULE-SET,iCloudPrivateRelay,Apple
-  - RULE-SET,AppleMusicAPI,美国
+  - RULE-SET,AppleMusicAPI,AppleMusic
   # 视频相关
   # YouTube、Twitch 与 X CDN 资源统一走 Stream 策略组
   - DOMAIN-SUFFIX,twimg.com,Stream
