@@ -174,7 +174,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 配置按用途组织策略组，方便在客户端中选择节点：
 
-- **金融**：PayPal、BankHK、Crypto
+- **金融**：PayPal、[BankHK](https://github.com/Voya9e/Rules/blob/main/BankHK/BankHK.yaml)、Crypto。两份配置均在广告规则后引用香港银行远程规则，每 24 小时更新。
 - **AI**：AI 服务及 Apple Intelligence / Siri 相关域名
 - **视频与下载**：YouTube、Twitch、X 的 `twimg.com` 资源及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
 - **其他服务**：Telegram、GitHub、OneDrive、游戏和 X
