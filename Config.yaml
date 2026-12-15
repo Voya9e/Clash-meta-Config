@@ -378,7 +378,7 @@ proxy-groups:
   - { name: GAME, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
 
   # 金融服务
-  - { name: BankHK, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Voya9e/Rules/main/BankHK/HSBCBrandcolor-144.png" }
+  - { name: BankHK, <<: *pr, proxies: [DIRECT, 自动选择, 香港, 台湾, 韩国, 日本, 美国, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉美国, 👉新加坡, 其它地区], icon: "https://raw.githubusercontent.com/Voya9e/Rules/main/BankHK/HSBCBrandcolor-144.png" }
   - { name: PayPal, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
   - { name: Crypto, <<: *pr, proxies: [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
 
