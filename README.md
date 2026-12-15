@@ -14,7 +14,14 @@
 
 ## DNS 分流
 
-两份配置均将默认解析交给经“自动选择”组访问的 Cloudflare 和 Google DoH。国内域名（`geosite:cn`）、直连出站解析（`direct-nameserver`，覆盖 `AppleCN` / `AppleCDN` / `AppleServices` / `microsoft@cn` 等 `DIRECT` 规则）、DNS 引导（`default-nameserver`）及代理节点域名（`proxy-server-nameserver`）均使用阿里云（`223.5.5.5`）与腾讯 DNSPod（`1.12.12.12`）双厂商纯 IP DoH，确保国内直连可达并获取就近 CDN IP。没有配置并发 fallback。请确保“自动选择”组有可用节点，并检查客户端覆写后的有效配置。
+两份配置均通过“自动选择”访问 Cloudflare 和 Google DoH。引导解析仅使用阿里云的两个 IP 地址（`223.5.5.5`、`223.6.6.6`）。国内域名、直连出站与代理节点域名使用阿里云和 DNSPod（`doh.pub`），不设置并发 fallback。
+
+## 运行参数
+
+- 现有五条本地及共享地址段规则优先匹配，并设为 `no-resolve`，避免为检查这些网段额外解析域名。
+- 节点健康检查超时 5 秒。URL-Test 容差为 50 毫秒，手动组只继承订阅来源。OpenClash 转换为 Smart 后可由界面另外设置容差。
+- AWAvenue-Ads 每 24 小时更新一次。BankHK 规则和图标统一来自 Rules 仓库的 BankHK 目录。
+- 完整版控制接口仅监听 `127.0.0.1:9090`，Geo 数据每 24 小时自动更新。GUI 版由客户端管理这两项。
 
 ## 如何选择
 
@@ -65,7 +72,7 @@
      - GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
      - GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)
 3. **开启域名嗅探（Sniffer）**：建议至少启用 `TLS` 与 `HTTP`（按需启用 `QUIC` 和 `parse-pure-ip`），确保透明代理或 TUN 模式下能还原域名命中 `GEOSITE` 与 `RULE-SET`。
-4. **规则集拉取**：配置包含远程 `rule-providers`（`AWAvenue-Ads`、`GooglePlay`、`Apple*`、`OneDrive` 等），首次启动后建议确认规则集已正常拉取（非空）。
+4. **规则集拉取**：配置包含远程 `rule-providers`（`AWAvenue-Ads`、`BankHK`、`GooglePlay`、`Apple*`、`OneDrive` 等），首次启动后建议确认规则集已正常拉取（非空）。
 5. **Smart 内核说明**：两份配置默认使用 `type: url-test` 以兼容官方 Mihomo 内核；`proxy-providers` 已预留 `[A] `、`[B] ` 前缀，切换为 Smart 内核后可直接按前缀设置 `policy-priority`（如 `A:2.0;B:0.5`）。
 
 ---
@@ -160,7 +167,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 ### 配置后快速自检
 
 - **规则检查**：在客户端「规则」页面确认 `GEOIP,telegram`、`GEOIP,twitter`、`GEOIP,google`、`GEOIP,CN` 条目数均大于 `0`（若为 `0`，说明未正确启用 `GeoIP.dat` 模式）。
-- **规则集检查**：在「规则集 / Providers」页面确认 `OneDrive`（18 条）、`AWAvenue-Ads`、`GooglePlay`、`Apple*` 均已拉取成功且条目数非空。
+- **规则集检查**：在「规则集 / Providers」页面确认 `OneDrive`（18 条）、`AWAvenue-Ads`、`BankHK`、`GooglePlay`、`Apple*` 均已拉取成功且条目数非空。
 - **分流验证**：
   - OneDrive 下载连接（`my.microsoftpersonalcontent.com`、`*.sharepoint.com`、`onedrive*.blob.core.windows.net`）应命中 `OneDrive`；
   - Telegram 客户端纯 IP 连接应命中 `Telegram`；
