@@ -164,7 +164,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 - **分流验证**：
   - OneDrive 下载连接（`my.microsoftpersonalcontent.com`、`*.sharepoint.com`、`onedrive*.blob.core.windows.net`）应命中 `OneDrive`；
   - Telegram 客户端纯 IP 连接应命中 `Telegram`；
-  - Apple 常规服务直连，Apple Intelligence 命中 `AI`。
+  - Apple 常规服务直连，Apple Intelligence 命中 `AI`。[AppleMusicAPI](https://github.com/Voya9e/Rules/tree/main/AppleMusicAPI) 的指定接口走 `美国`，其余音频请求沿用 AppleCDN 等原有规则。
 
 ## 历史存档
 
