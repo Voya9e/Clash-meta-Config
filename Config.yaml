@@ -417,7 +417,7 @@ proxy-groups:
   - { name: Google, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
   # Apple 推荐走全局直连
   - { name: Apple, <<: *pr, proxies: [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
-  - { name: AppleMusic, type: select, proxies: [美国, DIRECT, 香港, 台湾, 日本, 新加坡, 韩国, 自动选择], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_Music.png" }
+  - { name: AppleMusic, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_Music.png" }
   # Microsoft
   - { name: Microsoft, <<: *pr, proxies: [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
   # 哔哩哔哩和巴哈姆特放在服务组末尾
