@@ -182,6 +182,13 @@ rule-providers:
     path: ./rule_provider/AppleServices.txt
     url: https://ruleset.skk.moe/Clash/non_ip/apple_services.txt
     interval: 86400
+  AppleMusicAPI:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/AppleMusicAPI.yaml
+    url: https://raw.githubusercontent.com/Voya9e/Rules/main/AppleMusicAPI/AppleMusicAPI.yaml
+    interval: 86400
   AppleCDN:
     type: http
     behavior: domain
@@ -492,6 +499,7 @@ rules:
   - RULE-SET,AppleIntelligence,AI
   # Apple Intelligence 与 iCloud Private Relay 分开处理
   - RULE-SET,iCloudPrivateRelay,Apple
+  - RULE-SET,AppleMusicAPI,美国
   # 视频相关
   # YouTube、Twitch 与 X CDN 资源统一走 Stream 策略组
   - DOMAIN-SUFFIX,twimg.com,Stream
