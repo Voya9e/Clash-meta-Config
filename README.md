@@ -11,6 +11,7 @@
 | [Config.yaml](Config.yaml) | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
 | [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；已包含 DNS 上游分流，DNS 监听、增强模式、TUN、Smart 等由客户端管理。 |
 | [ConfigCON.yaml](ConfigCON.yaml) | **FlClash（Concord 内核，v0.9.6+）** 专用界面管理配置（**当前仅暂存于本仓库**）。基于 `ConfigGUI.yaml` 适配 Concord 内核，移除不兼容的 `override-expr`，启用原生无模型 `smart` 策略组，并合并部分 Quantumult X 精细规则与防误杀白名单。 |
+| [mitm-safe-exclude.sgmodule](mitm-safe-exclude.sgmodule) | 配套 **FlClash（Concord 内核）** 的 MITM 敏感域名排除模块（**仅暂存于本仓库，适合已 Root 用户**）。使用 `%INSERT%` 置顶排除银行、金融、AI、邮箱与账户认证域名，防止开启 MITM 时被其他重写模块误解密。 |
 | [archive/ConfigTiny.yaml](archive/ConfigTiny.yaml) | 历史配置，已存档，停止维护（2026-11-30）。 |
 
 ## DNS 分流
@@ -28,7 +29,7 @@
 
 - 希望在 YAML 中管理 DNS、TUN 和内核参数，使用 `Config.yaml`。
 - 希望由客户端界面（如 OpenClash、Clash Party、FlClash Mihomo 内核）管理这些设置，使用 `ConfigGUI.yaml`。
-- 使用 **FlClash（Concord 内核）**，使用 `ConfigCON.yaml`（**仅暂存于本仓库**，后续可能移至独立仓库）。
+- 使用 **FlClash（Concord 内核）**，使用 `ConfigCON.yaml`（**仅暂存于本仓库**，后续可能移至独立仓库）；如需在已 Root 设备上启用 MITM 与重写模块，可搭配 [mitm-safe-exclude.sgmodule](mitm-safe-exclude.sgmodule) 使用。
 
 以上配置均需要填写自己的订阅地址，导入时按对应客户端选择其中一份使用。
 
@@ -55,12 +56,13 @@
 
 ### ConfigCON.yaml（暂存 · FlClash Concord 内核）
 
-> 本文件**仅暂存于本仓库**，专门面向搭载 **Concord 内核** 的 **FlClash（v0.9.6+，Android / Windows / macOS / Linux）**，不适用于 Mihomo 客户端。
+> 本文件与配套模块 [mitm-safe-exclude.sgmodule](mitm-safe-exclude.sgmodule) **仅暂存于本仓库**，专门面向搭载 **Concord 内核** 的 **FlClash（v0.9.6+，Android / Windows / macOS / Linux）**，不适用于 Mihomo 客户端。
 
 - 订阅填写方式同上；已移除 Concord 不支持的 `override-expr`（保留该字段会导致 Concord 将对应订阅置空为 0 节点）。
 - 自动选点组直接使用 Concord 原生无模型 `type: smart`（无需 LightGBM）。
 - Geo 数据库请保持 Concord 默认的 **`geoip.metadb`**（勿替换为仅含国家代码的 `country.mmdb`，如目录残留旧版 `Country.mmdb` 请先删除），以确保 `GEOIP,telegram / twitter / google / CN` 正常命中。
-- 建议在 FlClash 中关闭「覆写 DNS」，沿用文件内的上游分流与 `fake-ip-filter`；MITM 证书、排除名单与重写模块统一在 FlClash 界面管理。
+- 建议在 FlClash 中关闭「覆写 DNS」，沿用文件内的上游分流与 `fake-ip-filter`。
+- **MITM 与排除模块（适合已 Root 用户）**：如需在 FlClash 中启用 HTTPS MITM 解密与重写模块（Android 端需 **Root** 权限将自签名 CA 安装至系统证书存储，未 Root 设备不建议开启），请先导入 [mitm-safe-exclude.sgmodule](mitm-safe-exclude.sgmodule) 并置于模块列表最顶部，再按需添加其他重写模块。
 
 ## 客户端推荐设置
 
@@ -164,7 +166,7 @@
 - **FlClash（Concord 内核，v0.9.6+）—— 推荐使用 `ConfigCON.yaml`（暂存）**
   - 在 FlClash 设置中**关闭「覆写 DNS」**，直接沿用 `ConfigCON.yaml` 中的上游分流与 `fake-ip-filter`；保持 Fake-IP 与域名嗅探开启。
   - 保持 Concord 默认的 **`geoip.metadb`** 与 `GeoSite.dat`，不要替换为精简 `Country.mmdb`。
-  - 如启用 MITM 去广告与脚本重写，请在 FlClash 的 **MITM / 模块** 界面安装信任 CA，并按需导入排除名单与模块。
+  - **MITM 与重写模块（适合已 Root 用户）**：Android 端需 **Root** 权限将 FlClash 自签名 CA 安装到系统证书存储（未 Root 设备大多数 App 不信任用户证书，不建议启用 MITM）。启用 MITM 时，建议先通过 Raw 地址导入 [mitm-safe-exclude.sgmodule](https://raw.githubusercontent.com/Voya9e/Clash-meta-Config/main/mitm-safe-exclude.sgmodule) 并**置于模块列表最顶部**，再按需添加其他重写模块并开启自动阻断 QUIC 与 HTTP/2。
 
 - **FlClash（旧版 Mihomo 内核）—— 以下两种方式二选一：**
   - **方式 A（推荐，省心）：导入 `ConfigGUI.yaml` + 使用界面覆写**
