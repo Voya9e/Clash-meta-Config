@@ -3,20 +3,18 @@
 #!category=MITM
 
 [Rule]
-# B 站 PCDN 屏蔽
 DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT
-# 高德 / 闲鱼 / 微博 / 贴吧 配套分流
-DOMAIN-SUFFIX,optimus-ads.amap.com,DIRECT
-DOMAIN-SUFFIX,iyes.youku.com,REJECT
 DOMAIN,sdkapp.uve.weibo.com,DIRECT
 DOMAIN,adstrategy.biz.weibo.com,REJECT
 DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+DOMAIN-SUFFIX,optimus-ads.amap.com,DIRECT
+DOMAIN-SUFFIX,iyes.youku.com,REJECT
 IP-CIDR,180.76.76.200/32,REJECT,no-resolve
 
 [rewrite_local]
 # ======= 1. Google & Google Maps 重定向 ======= #
-^https?:\/\/(www\.)?(g|google)\.cn url 302 https://www.google.com
-^https?:\/\/(ditu|maps)\.google\.cn url 302 https://maps.google.com
+^https?:\/\/(www.)?(g|google)\.cn url 302 https://www.google.com
+^https?:\/\/(ditu|maps).google\.cn url 302 https://maps.google.com
 
 # ======= 2. 哔哩哔哩 Upos 重定向 ======= #
 ^https?:\/\/upos-hz-mirrorakam\.akamaized\.net\/(.*) url 302 https://upos-sz-mirrorcos.bilivideo.com/$1
@@ -64,7 +62,7 @@ IP-CIDR,180.76.76.200/32,REJECT,no-resolve
 ^https?:\/\/[a-z]+\.xiaohongshu\.com\/v\d+\/stateReport url reject-200
 ^https?:\/\/[a-z]+\.xiaohongshu\.com\/data\/native\/matrix_switches url reject-200
 ^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/user\/teenager\/status url reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/guide\/home_guide url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/guide\/home_guide url reject-200
 
 # ======= 6. 知乎净化助手 2.0 (提取自 zhihu.ads.js) ======= #
 ^https?:\/\/118\.89\.204\.198 url reject-200
@@ -157,13 +155,10 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=user_center url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
 ^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=search_topic url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
 
-# ======= 8. 阿里系 AMDC 通用处理 (高德 / 闲鱼 / 菜鸟 / 淘票票共用) ======= #
-^http:\/\/amdc\.m\.taobao\.com url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
-^http:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/amdc\/mobileDispatch url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
-
-# ======= 9. 高德地图净化 (@ddgksf2013) ======= #
+# ======= 8. 高德地图净化 (@ddgksf2013) ======= #
 ^https?:\/\/.*\.amap\.com\/ws\/aos\/alimama\/splash_screen url reject-200
 ^https?:\/\/.*\.amap\.com\/v\d\/ai_rec\/ url reject-dict
+^http:\/\/amdc\.m\.taobao\.com url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
 ^https?:\/\/.*\.amap\.com\/ws\/message\/notice\/list url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
 ^https?:\/\/.*\.amap\.com\/ws\/faas\/amap-navigation\/card-service-route-plan\? url reject-dict
 ^https?:\/\/.*\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
@@ -180,7 +175,7 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/.*\.amap\.com\/uploadimg\/\w+\.gif url reject-img
 ^https?:\/\/.*\.amap\.com\/ws\/valueadded\/weather url reject-dict
 
-# ======= 10. 网易云音乐净化 (@ddgksf2013) ======= #
+# ======= 9. 网易云音乐净化 (@ddgksf2013) ======= #
 ^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/home\/framework\/tab url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
 ^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/page\/discovery\/resource\/show url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
 ^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/page\/rcmd\/resource\/show url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
@@ -211,7 +206,7 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/comment\/feed\/inserted\/resources url reject-200
 ^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/resource-exposure\/config url reject-200
 
-# ======= 11. 闲鱼净化 (@ddgksf2013) ======= #
+# ======= 10. 闲鱼净化 (@ddgksf2013) ======= #
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads url reject-200
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.user.strategy.list url jsonjq-response-body '.data.strategies = [{}]'
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.ad.expose url reject-200
@@ -225,8 +220,9 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.local.home url jsonjq-response-body '.data.sections |= map(select(.data.bizType == "item"))'
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlemtopsearch.search url jsonjq-response-body '.data.resultList |= map(select(.data.item.main.clickParam.args.biz_type == "item"))'
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.item.recommend url jsonjq-response-body '.data.cardList |= map(select(.cardData.bizType != "mamaAD"))'
+^http:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/amdc\/mobileDispatch url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
 
-# ======= 12. 菜鸟净化 (@ddgksf2013) ======= #
+# ======= 11. 菜鸟净化 (@ddgksf2013) ======= #
 ^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
 ^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.homepage\.merge\.get\.cn url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
 ^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.protocol\.homepage\.get\.cn url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
@@ -240,7 +236,9 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad url reject-200
 ^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.consultmerge url reject-200
 
-# ======= 13. 彩云天气净化 (@ddgksf2013) ======= #
+# ======= 12. 彩云天气净化 (@ddgksf2013) ======= #
+^https?:\/\/biz\.cyapi\.cn\/api\/v\d\/user_detail url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/biz\.cyapi\.cn\/v\d\/user url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
 ^https?:\/\/wrapper\.cyapi\.cn\/v\d\/activity url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
 ^https?:\/\/api\.caiyunapp\.com\/v\d\/activity url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
 ^https?:\/\/starplucker\.cyapi\.cn\/v\d/operation/homefeatures url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
@@ -252,7 +250,7 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/starplucker\.cyapi\.cn\/v\d/campaigns url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
 ^https?:\/\/ad\.cyapi\.cn\/v\d url reject-200
 
-# ======= 14. 什么值得买净化 (@blackmatrix7 / @ddgksf2013) ======= #
+# ======= 13. 什么值得买净化 (@blackmatrix7 / @ddgksf2013) ======= #
 ^https?:\/\/s-api.smzdm\.com\/sou\/search_default_keyword url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
 ^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/other_modul url reject-200
 ^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/user_related_modul url reject-200
@@ -267,7 +265,7 @@ https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2
 ^https?:\/\/s-api\.smzdm\.com\/sou\/filter\/tags\/hot_tags url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
 ^https?:\/\/zhiyou\.m\.smzdm\.com\/user\/vip\/ajax_get_banner url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
 
-# ======= 15. 淘票票净化 (@ddgksf2013) ======= #
+# ======= 14. 淘票票净化 (@ddgksf2013) ======= #
 https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryloadingbanner url jsonjq-response-body '.data.returnValue={}'
 https://acs.m.taobao.com/gw/mtop.film.independentadvertiseapi.querypreloadadvertise url jsonjq-response-body '.data.returnValue=[]'
 https://acs.m.taobao.com/gw/mtop.film.mtopsearchapi.getranklistbytypeforsearch url jsonjq-response-body '.data.returnValue={}'
@@ -277,7 +275,7 @@ https://acs.m.taobao.com/gw/mtop.film.life.aristotle.get url jsonjq-response-bod
 https://acs.m.taobao.com/gw/mtop.film.life.popup.get url jsonjq-response-body '.data={}'
 https://acs.m.taobao.com/gw/mtop.film.mtopitemadvertiseapi.queryadvertise url jsonjq-response-body 'del(.data.returnValue)'
 
-# ======= 16. 百度贴吧净化 (@app2smile / @ddgksf2013) ======= #
+# ======= 15. 百度贴吧净化 (@app2smile / @ddgksf2013) ======= #
 ^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/search\/discover url jsonjq-response-body '.data.discover_list = []'
 ^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/sidebar\/home url jsonjq-response-body 'del(.game_center, .tools, .vip_banner, .task_list)'
 ^https?:\/\/tieba(c)?\.baidu\.com\/c\/u\/user\/profile url jsonjq-response-body 'del(.duxiaoman, .namoaixud, .namoaixud_entry, .recom_naws_list, .duxiaoman_entry, .vip_banner) | .zone_info |= map(select(.type == "common_func" or .type == "auxiliary_func"))'
@@ -286,7 +284,7 @@ https://acs.m.taobao.com/gw/mtop.film.mtopitemadvertiseapi.queryadvertise url js
 ^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/ad\/getFeedAd url reject-200
 ^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/c\/f\/(frs\/(page|threadlist|generalTabList)|pb\/page|excellent\/personalized)\?cmd url script-response-body https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-proto.js
 
-# ======= 17. 百度网盘净化 + 倍速解锁 (提取自 bdpan.ads.js / bdpan.unlock.js) ======= #
+# ======= 16. 百度网盘净化 (提取自 bdpan.ads.js) ======= #
 ^https?:\/\/pan\.baidu\.com\/api\/getconfig url reject-dict
 ^https?:\/\/afd\.baidu\.com\/afd\/entry url script-response-body https://ddgksf2013.top/scripts/bdpan.ads.js
 ^https?:\/\/.*baidu\.com\/rest\/.*\/membership\/(proxy\/)?guide url reject-200
@@ -302,6 +300,8 @@ https://acs.m.taobao.com/gw/mtop.film.mtopitemadvertiseapi.queryadvertise url js
 ^https:\/\/pan\.baidu\.com\/feed\/cardinfos url script-response-body https://ddgksf2013.top/scripts/bdpan.ads.js
 ^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist url jsonjq-response-body '.result.list=[]'
 ^https:\/\/pan\.baidu\.com\/recommend\/shortseries\/list url reject-dict
+
+# ======= 17. 百度网盘倍速解锁 (提取自 bdpan.unlock.js) ======= #
 ^https:\/\/pan\.baidu\.com\/api\/streaming\?app_id=\d+&type=M3U8_HQ_1080 url script-request-header https://ddgksf2013.top/scripts/bdpan.unlock.js
 ^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user url script-response-body https://ddgksf2013.top/scripts/bdpan.unlock.js
 
@@ -313,12 +313,16 @@ https://acs.m.taobao.com/gw/mtop.film.mtopitemadvertiseapi.queryadvertise url js
 ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)$ url script-response-body https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-proto.js
 ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(artistview\/v1\/artist|album-entity-view\/v2\/album)\/ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js
 
-# ======= 20. 微信解锁被屏蔽 URL / 豆瓣移动网页 / BoxJS ======= #
-^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weixin110.js
+# ======= 20. 微信解锁被屏蔽 URL (@zZPiglet) ======= #
+^https\:\/\/(weixin110\.qq|security.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weixin110.js
+
+# ======= 21. 豆瓣移动网页版增强 (@ddgksf2013) ======= #
 ^https?:\/\/m\.douban\.com\/(home_guide|movie|tv|book|group|music) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/douban.js
+
+# ======= 22. BoxJS (@chavyleung) ======= #
 ^https?:\/\/(.+\.)?boxjs\.(com|net) url script-analyze-echo-response https://raw.githubusercontent.com/chavyleung/scripts/master/box/chavy.boxjs.js
 
 [MITM]
 h2 = true
-hostname = %INSERT% -testflight.apple.com, -*.fcbox.com, -*huami.com, -*amemv.com, -*snssdk.com, -www.google.com, -redirector*.googlevideo.com, -openai.com, -*.openai.com, -chatgpt.com, -*.chatgpt.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -gemini.google.com, -aistudio.google.com, -generativelanguage.googleapis.com, -alkalimakersuite-pa.googleapis.com, -gemini-pa.googleapis.com, -proactivebackend-pa.googleapis.com, -hotmail.com, -*.hotmail.com, -outlook.com, -*.outlook.com, -outlookmobile.com, -*.outlookmobile.com, -office365.com, -*.office365.com, -office.com, -*.office.com, -microsoftonline.com, -*.microsoftonline.com, -microsoft.com, -*.microsoft.com, -live.com, -*.live.com, -msauth.net, -*.msauth.net, -msftauth.net, -*.msftauth.net, -azureedge.net, -*.azureedge.net, -gmail.com, -*.gmail.com, -googlemail.com, -*.googlemail.com, -googleusercontent.com, -*.googleusercontent.com, -mail.google.com, -accounts.google.com, -gmail.googleapis.com, -oauth2.googleapis.com, -securetoken.googleapis.com, -icloud.com, -*.icloud.com, -icloud.com.cn, -*.icloud.com.cn, -icloud-content.com, -*.icloud-content.com, -me.com, -*.me.com, -mac.com, -*.mac.com, -account.apple.com, -appleid.apple.com, -idmsa.apple.com, -hsbc.com.hk, -*.hsbc.com.hk, -vam-hk.cloud1.vv1865.com, -*.vam-hk.cloud1.vv1865.com, -hangseng.com, -*.hangseng.com, -bochk.com, -*.bochk.com, -hkbea.com, -*.hkbea.com, -sc.com, -*.sc.com, -citibank.com.hk, -*.citibank.com.hk, -dbs.com.hk, -*.dbs.com.hk, -icbcasia.com, -*.icbcasia.com, -asia.ccb.com, -*.asia.ccb.com, -ocbc.com.hk, -*.ocbc.com.hk, -ocbcwhhk.com, -*.ocbcwhhk.com, -ncb.com.hk, -*.ncb.com.hk, -cncbinternational.com, -*.cncbinternational.com, -cmbwinglungbank.com, -*.cmbwinglungbank.com, -dahsing.com, -*.dahsing.com, -za.group, -*.za.group, -cdn.zaticdn.com, -*.cdn.zaticdn.com, -welab.bank, -*.welab.bank, -fusionbank.com, -*.fusionbank.com, -mox.com, -*.mox.com, -paypal.com, -*.paypal.com, -paypalobjects.com, -*.paypalobjects.com, -interactivebrokers.com, -*.interactivebrokers.com, -ibkr.com, -*.ibkr.com, -ibkrllc.com, -*.ibkrllc.com, -schwab.com, -*.schwab.com, -moomoo.com, -*.moomoo.com, -futunn.com, -*.futunn.com, -futu5.com, -*.futu5.com, -coinbase.com, -*.coinbase.com, -binance.com, -*.binance.com, -kraken.com, -*.kraken.com, -okx.com, -*.okx.com
-hostname = %APPEND% www.google.cn, google.cn, g.cn, ditu.google.cn, maps.google.cn, upos-hz-mirrorakam.akamaized.net, *.googlevideo.com, www.youtube.com, s.youtube.com, youtubei.googleapis.com, app.bilibili.com, *.xiaohongshu.com, www.zhihu.com, api.zhihu.com, page-info.zhihu.com, zhuanlan.zhihu.com, appcloud2.zhihu.com, m-cloud.zhihu.com, 118.89.204.198, 103.41.167.237, 103.41.167.236, 103.41.167.234, 103.41.167.235, 103.41.167.226, 2402:4e00:1200:ed00:0:9089:6dac:96b6, api.weibo.*, *.api.weibo.*, mapi.weibo.*, *.uve.weibo.com, new.vip.weibo.cn, boot.biz.weibo.com, m5.amap.com, m5-zb.amap.com, center.amap.com, amap-aos-info-nogw.amap.com, ai.amap.com, interface*.music.163.com, acs.m.goofish.com, g-acs.m.goofish.com, *.cainiao.com, guide-acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn, ad.cyapi.cn, app-api.smzdm.com, *.zdmimg.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, baike-api.smzdm.com, s-api.smzdm.com, zhiyou.m.smzdm.com, acs.m.taobao.com, tieba.baidu.com, tiebac.baidu.com, pan.baidu.com, afd.baidu.com, gql-fed.reddit.com, spclient.wg.spotify.com, *spclient.spotify.com, weixin110.qq.com, security.wechat.com, m.douban.com, boxjs.com, boxjs.net, *.boxjs.com, *.boxjs.net
+hostname = %INSERT% -testflight.apple.com, -*.fcbox.com, -*huami.com, -*amemv.com, -*snssdk.com, -www.google.com, -openai.com, -*.openai.com, -chatgpt.com, -*.chatgpt.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -gemini.google.com, -aistudio.google.com, -generativelanguage.googleapis.com, -alkalimakersuite-pa.googleapis.com, -gemini-pa.googleapis.com, -proactivebackend-pa.googleapis.com, -hotmail.com, -*.hotmail.com, -outlook.com, -*.outlook.com, -outlookmobile.com, -*.outlookmobile.com, -office365.com, -*.office365.com, -office.com, -*.office.com, -microsoftonline.com, -*.microsoftonline.com, -microsoft.com, -*.microsoft.com, -live.com, -*.live.com, -msauth.net, -*.msauth.net, -msftauth.net, -*.msftauth.net, -azureedge.net, -*.azureedge.net, -gmail.com, -*.gmail.com, -googlemail.com, -*.googlemail.com, -googleusercontent.com, -*.googleusercontent.com, -mail.google.com, -accounts.google.com, -gmail.googleapis.com, -oauth2.googleapis.com, -securetoken.googleapis.com, -icloud.com, -*.icloud.com, -icloud.com.cn, -*.icloud.com.cn, -icloud-content.com, -*.icloud-content.com, -me.com, -*.me.com, -mac.com, -*.mac.com, -account.apple.com, -appleid.apple.com, -idmsa.apple.com, -hsbc.com.hk, -*.hsbc.com.hk, -vam-hk.cloud1.vv1865.com, -*.vam-hk.cloud1.vv1865.com, -hangseng.com, -*.hangseng.com, -bochk.com, -*.bochk.com, -hkbea.com, -*.hkbea.com, -sc.com, -*.sc.com, -citibank.com.hk, -*.citibank.com.hk, -dbs.com.hk, -*.dbs.com.hk, -icbcasia.com, -*.icbcasia.com, -asia.ccb.com, -*.asia.ccb.com, -ocbc.com.hk, -*.ocbc.com.hk, -ocbcwhhk.com, -*.ocbcwhhk.com, -ncb.com.hk, -*.ncb.com.hk, -cncbinternational.com, -*.cncbinternational.com, -cmbwinglungbank.com, -*.cmbwinglungbank.com, -dahsing.com, -*.dahsing.com, -za.group, -*.za.group, -cdn.zaticdn.com, -*.cdn.zaticdn.com, -welab.bank, -*.welab.bank, -fusionbank.com, -*.fusionbank.com, -mox.com, -*.mox.com, -paypal.com, -*.paypal.com, -paypalobjects.com, -*.paypalobjects.com, -interactivebrokers.com, -*.interactivebrokers.com, -ibkr.com, -*.ibkr.com, -ibkrllc.com, -*.ibkrllc.com, -schwab.com, -*.schwab.com, -moomoo.com, -*.moomoo.com, -futunn.com, -*.futunn.com, -futu5.com, -*.futu5.com, -coinbase.com, -*.coinbase.com, -binance.com, -*.binance.com, -kraken.com, -*.kraken.com, -okx.com, -*.okx.com, -redirector*.googlevideo.com
+hostname = %APPEND% www.google.cn, google.cn, g.cn, ditu.google.cn, maps.google.cn, upos-hz-mirrorakam.akamaized.net, *.googlevideo.com, www.youtube.com, s.youtube.com, youtubei.googleapis.com, app.bilibili.com, *.xiaohongshu.com, 118.89.204.198, 103.41.167.237, 2402:4e00:1200:ed00:0:9089:6dac:96b6, www.zhihu.com, api.zhihu.com, page-info.zhihu.com, zhuanlan.zhihu.com, appcloud2.zhihu.com, m-cloud.zhihu.com, 103.41.167.236, 103.41.167.234, 103.41.167.235, 103.41.167.226, api.weibo.*, *.api.weibo.*, mapi.weibo.*, *.uve.weibo.com, new.vip.weibo.cn, boot.biz.weibo.com, m5.amap.com, m5-zb.amap.com, center.amap.com, amap-aos-info-nogw.amap.com, ai.amap.com, interface*.music.163.com, acs.m.goofish.com, g-acs.m.goofish.com, *.cainiao.com, guide-acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn, ad.cyapi.cn, app-api.smzdm.com, *.zdmimg.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, baike-api.smzdm.com, s-api.smzdm.com, zhiyou.m.smzdm.com, acs.m.taobao.com, tieba.baidu.com, tiebac.baidu.com, pan.baidu.com, afd.baidu.com, gql-fed.reddit.com, spclient.wg.spotify.com, *spclient.spotify.com, weixin110.qq.com, security.wechat.com, m.douban.com, boxjs.com, boxjs.net, *.boxjs.com, *.boxjs.net
