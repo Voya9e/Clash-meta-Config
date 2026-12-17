@@ -1,0 +1,364 @@
+# mihomo (Clash Meta) 懒人配置（适配 FlClash · Concord 内核）
+# 原模板版本 V1.23-251221
+# https://gist.github.com/liuran001/5ca84f7def53c70b554d3f765ff86a33
+# 作者: 笨蛋ovo (bdovo.cc)
+# 修改自官方示例规则 https://wiki.metacubex.one/example/#meta
+# 转载请保留此注释
+
+# 本配置专为 FlClash（Concord 内核，v0.9.6+）整理，目前暂存于本仓库。
+# 基于 ConfigGUI.yaml 修改，并合并 Voya9e/QuantumultX-Config 的精细分流、广告防误杀白名单与 DNS 排除项。
+# FlClash 界面负责：监听端口、TUN、域名嗅探、Geo 数据库（请保持默认 geoip.metadb，勿替换为仅国家版 country.mmdb）、MITM 与模块管理。
+# 注意：Concord 不支持 proxy-providers 的 override-expr，本配置已移除该字段，并直接启用原生无模型 smart 策略组。
+
+# 分组
+pr:
+  &pr {
+    type: select,
+    proxies:
+      [
+        自动选择,
+        DIRECT,
+        香港,
+        台湾,
+        韩国,
+        日本,
+        新加坡,
+        美国,
+        👉香港,
+        👉台湾,
+        👉韩国,
+        👉日本,
+        👉新加坡,
+        👉美国,
+        其它地区,
+      ],
+  }
+# 直连优先，地区候选按下方分组顺序排列
+direct-first: &direct-first [DIRECT, 自动选择, 香港, 台湾, 韩国, 日本, 美国, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉美国, 👉新加坡, 其它地区]
+
+# 延迟检测 URL（已移除 Concord 不支持的 override-expr）
+pp: &p
+  type: http
+  # 自动更新订阅时间，单位为秒
+  interval: 3600
+  health-check:
+    enable: true
+    url: https://cp.cloudflare.com
+    # 节点连通性检测时间，单位为秒
+    interval: 300
+    # 节点超时延迟，单位为毫秒
+    timeout: 5000
+
+# 基础配置
+# 只用一个订阅时，同时从下方 use 列表和 proxy-providers 中删除 B。
+use: &use
+  # 使用 Concord 原生无模型 smart 策略组
+  type: smart
+  # 切换容差，单位为毫秒
+  tolerance: 50
+  # 按需启用机场权重（Concord 中系数 > 1 表示更优先，例如优先 A 机场）
+  # policy-priority: '^\[A\]:1.5;^\[B\]:1.0'
+  use: &provider-names
+    - A
+    - B
+#    - 本地配置
+
+# 订阅链接
+# 对于订阅来说，path 为选填项，但建议启用
+# 本地配置可以只填 path
+proxy-providers:
+  A:
+    <<: *p
+    path: ./proxy_provider/A.yaml
+    url: ""
+    # 添加机场节点名称前缀，方便按前缀配置 policy-priority 权重
+    override:
+      additional-prefix: "[A] "
+
+  B:
+    <<: *p
+    path: ./proxy_provider/B.yaml
+    url: ""
+    # 添加机场节点名称前缀，方便按前缀配置 policy-priority 权重
+    override:
+      additional-prefix: "[B] "
+
+#  本地配置:
+#    <<: *p
+#    path: ./proxy_provider/本地配置.yaml
+
+# 规则订阅
+rule-providers:
+  BankHK:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/BankHK.yaml
+    url: https://raw.githubusercontent.com/Voya9e/Rules/main/BankHK/BankHK.yaml
+    interval: 86400
+  # 秋风广告拦截规则
+  # https://awavenue.top
+  AWAvenue-Ads:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/AWAvenue-Ads.yaml
+    url: "https://ghfast.top/https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/refs/heads/main/Filters/AWAvenue-Ads-Rule-Clash-Classical.yaml"
+    interval: 86400
+  # Google Play 商店、API 和部分下载 CDN
+  GooglePlay:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule_provider/google-play.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.mrs
+    interval: 86400
+  # Apple 细分规则（Sukka Ruleset）
+  AppleIntelligence:
+    type: http
+    behavior: classical
+    format: text
+    path: ./rule_provider/AppleIntelligence.txt
+    url: https://ruleset.skk.moe/Clash/non_ip/apple_intelligence.txt
+    interval: 86400
+  AppleCN:
+    type: http
+    behavior: classical
+    format: text
+    path: ./rule_provider/AppleCN.txt
+    url: https://ruleset.skk.moe/Clash/non_ip/apple_cn.txt
+    interval: 86400
+  AppleServices:
+    type: http
+    behavior: classical
+    format: text
+    path: ./rule_provider/AppleServices.txt
+    url: https://ruleset.skk.moe/Clash/non_ip/apple_services.txt
+    interval: 86400
+  AppleMusicAPI:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/AppleMusicAPI.yaml
+    url: https://raw.githubusercontent.com/Voya9e/Rules/main/AppleMusicAPI/AppleMusicAPI.yaml
+    interval: 86400
+  AppleCDN:
+    type: http
+    behavior: domain
+    format: text
+    path: ./rule_provider/AppleCDN.txt
+    url: https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt
+    interval: 86400
+  iCloudPrivateRelay:
+    type: http
+    behavior: domain
+    format: text
+    path: ./rule_provider/iCloudPrivateRelay.txt
+    url: https://ruleset.skk.moe/Clash/domainset/icloud_private_relay.txt
+    interval: 86400
+  # OneDrive 规则（blackmatrix7）
+  OneDrive:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/OneDrive.yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OneDrive/OneDrive.yaml
+    interval: 86400
+
+# 缓解移动设备耗电问题
+keep-alive-interval: 1800
+
+# 自动同步时间以防止时间不准导致无法正常联网
+ntp:
+  enable: true
+  write-to-system: false
+  server: time.apple.com
+  port: 123
+  interval: 30
+
+# 来自 Quantumult X [dns] 的 Apple 下载别名（不需要可注释）
+hosts:
+  iosapps.itunes.apple.com: iosapps.itunes.apple.com.download.ks-cdn.com
+
+# 客户端管理 DNS 监听及增强模式，保留下列上游分流与 Fake-IP 排除项
+# 建议在 FlClash 中关闭「覆写 DNS」，直接沿用此处配置
+dns:
+  enable: true
+  respect-rules: true
+  fake-ip-filter:
+    - '+.lan'
+    - '+.local'
+    - 'geosite:private'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+    # 来自 Quantumult X dns_exclusion_list（运营商一键登录/无忧行/平安等）
+    - '+.10099.com.cn'
+    - '+.cmpassport.com'
+    - '+.jegotrip.com.cn'
+    - '+.icitymobile.mobi'
+    - 'id6.me'
+    - '+.pingan.com.cn'
+  # 引导使用阿里云 IP DoH，节点及直连解析使用阿里云与 DNSPod
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  # DIRECT 规则命中的直连域名（含 AppleCN/CDN/Services、microsoft@cn、游戏下载等）使用国内 DoH，确保拿到就近国内 CDN IP
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  # 默认查询经代理发送，不向国内上游并发查询境外域名
+  nameserver:
+    - 'https://1.1.1.1/dns-query#自动选择'
+    - 'https://8.8.8.8/dns-query#自动选择'
+  nameserver-policy:
+    'geosite:cn':
+      - 'https://223.5.5.5/dns-query#DIRECT'
+      - 'https://doh.pub/dns-query#DIRECT'
+
+proxies: []
+
+proxy-groups:
+  # 常用策略（自动选择排除名称包含“网易”或“墨鱼”的节点）
+  - { name: 自动选择, <<: *use, exclude-filter: "网易|墨鱼", icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png" }
+  - { name: 漏网之鱼, <<: *pr, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Final.png" }
+  - { name: AI, <<: *pr, proxies: &us-first [美国, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 新加坡, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Copilot.png" }
+  - { name: Stream, <<: *pr, proxies: &sg-first [新加坡, 自动选择, DIRECT, 香港, 台湾, 韩国, 日本, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" }
+  - { name: GAME, <<: *pr, proxies: &hk-first [香港, 自动选择, DIRECT, 台湾, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png" }
+
+  # 金融服务
+  - { name: BankHK, <<: *pr, proxies: *direct-first, icon: "https://raw.githubusercontent.com/Voya9e/Rules/main/BankHK/HSBCBrandcolor-144.png" }
+  - { name: PayPal, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png" }
+  - { name: Crypto, <<: *pr, proxies: &tw-first [台湾, 自动选择, DIRECT, 香港, 韩国, 日本, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png" }
+
+  # 科技服务
+  - { name: Apple, <<: *pr, proxies: *hk-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Apple.png" }
+  - { name: AppleMusic, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_Music.png" }
+  - { name: Google, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Google.png" }
+  - { name: Microsoft, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png" }
+  - { name: OneDrive, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png" }
+  - { name: GitHub, <<: *pr, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png" }
+
+  # 社交媒体
+  - { name: Telegram, <<: *pr, proxies: *sg-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png" }
+  - { name: X, <<: *pr, proxies: *us-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png" }
+  - { name: TikTok, <<: *pr, proxies: [日本, 自动选择, DIRECT, 香港, 台湾, 韩国, 新加坡, 美国, 👉香港, 👉台湾, 👉韩国, 👉日本, 👉新加坡, 👉美国, 其它地区], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png" }
+
+  # 流媒体
+  - { name: 哔哩哔哩, <<: *pr, proxies: *direct-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png" }
+  - { name: 巴哈姆特, <<: *pr, proxies: *tw-first, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png" }
+
+  # 自动地区
+  - { name: 香港, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", filter: &filter-hk "(?i)(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 台湾, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", filter: &filter-tw "(?i)(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 日本, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", filter: &filter-jp "(?i)(日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 韩国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", filter: &filter-kr "(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 新加坡, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", filter: &filter-sg "(?i)(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+  - { name: 美国, <<: *use, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", filter: &filter-us "(?i)(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))" }
+
+  # 手动地区
+  - { name: 👉香港, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png", type: select, filter: *filter-hk }
+  - { name: 👉台湾, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png", type: select, filter: *filter-tw }
+  - { name: 👉日本, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png", type: select, filter: *filter-jp }
+  - { name: 👉韩国, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png", type: select, filter: *filter-kr }
+  - { name: 👉新加坡, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png", type: select, filter: *filter-sg }
+  - { name: 👉美国, use: *provider-names, icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png", type: select, filter: *filter-us }
+
+  # 其他地区
+  - {
+      name: 其它地区,
+      <<: *use,
+      icon: "https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png",
+      exclude-filter: "(?i)((日本|川日|东京|東京|大阪|泉日|埼玉|京都|名古屋|福冈|福岡|札幌|冲绳|沖繩|🇯🇵|(?:^|[^A-Za-z])(?:JP|JPN|Japan|Tokyo|Osaka)(?:[0-9]+)?(?:$|[^A-Za-z]))|(韩国|韓國|首尔|首爾|釜山|🇰🇷|대한민국|한국|(?:^|[^A-Za-z])(?:KR|KOR|Korea|Seoul|Busan)(?:[0-9]+)?(?:$|[^A-Za-z]))|(香港|🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG|Hong[ ]*Kong)(?:[0-9]+)?(?:$|[^A-Za-z]))|(美国|美國|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|費利蒙|费利蒙|硅谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖荷西|圣克拉拉|聖克拉拉|西雅图|西雅圖|芝加哥|🇺🇸|(?:^|[^A-Za-z])(?:US|USA|United[ ]+States|America|Portland|Dallas|Oregon|Phoenix|Fremont|Silicon[ ]+Valley|Las[ ]+Vegas|Los[ ]+Angeles|San[ ]+Jose|Santa[ ]+Clara|Seattle|Chicago|New[ ]+York)(?:[0-9]+)?(?:$|[^A-Za-z]))|(新加坡|狮城|獅城|🇸🇬|(?:^|[^A-Za-z])(?:SG|SGP|Singapore)(?:[0-9]+)?(?:$|[^A-Za-z]))|(台湾|台灣|台北|臺北|台中|臺中|台南|臺南|高雄|新北|彰化|基隆|桃园|桃園|🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN|Taiwan)(?:[0-9]+)?(?:$|[^A-Za-z])))",
+    }
+
+rules:
+  # 绕过局域网地址
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+
+  # 广告规则防误杀白名单（合并自 Quantumult X，位于广告拦截规则之前）
+  - DOMAIN,fairplay.l.qq.com,DIRECT
+  - DOMAIN,livew.l.qq.com,DIRECT
+  - DOMAIN,vd.l.qq.com,DIRECT
+  - DOMAIN,vi.l.qq.com,DIRECT
+  - DOMAIN-SUFFIX,dns.weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,dns.weixin.qq.com.cn,DIRECT
+  - DOMAIN,msg.umeng.com,DIRECT
+  - DOMAIN,msg.umengcloud.com,DIRECT
+  - DOMAIN,ad.12306.cn,DIRECT
+  - DOMAIN,sdkapp.uve.weibo.com,DIRECT
+
+  - RULE-SET,AWAvenue-Ads,REJECT
+  - RULE-SET,BankHK,BankHK
+  # 金融相关
+  - GEOSITE,paypal,PayPal
+  - GEOSITE,category-cryptocurrency,Crypto
+  # AI 相关
+  - DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com,AI
+  # Copilot 关键词兜底
+  - DOMAIN-KEYWORD,copilot,AI
+  - DOMAIN-KEYWORD,sydney,AI
+  - DOMAIN-KEYWORD,bingapis,AI
+  - GEOSITE,bing,AI
+  - GEOSITE,category-ai-!cn,AI
+  # Apple Intelligence 独立走 AI 策略；放在 Apple 通用规则之前
+  - RULE-SET,AppleIntelligence,AI
+  # Apple Intelligence 与 iCloud Private Relay 分开处理
+  - RULE-SET,iCloudPrivateRelay,Apple
+  - RULE-SET,AppleMusicAPI,AppleMusic
+  # 视频相关
+  # YouTube、Twitch 与 X CDN 资源统一走 Stream 策略组
+  - DOMAIN-SUFFIX,twimg.com,Stream
+  - GEOSITE,youtube,Stream
+  - GEOSITE,twitch,Stream
+  - GEOSITE,tiktok,TikTok
+  - GEOSITE,bahamut,巴哈姆特
+  - GEOSITE,bilibili,哔哩哔哩
+  # 子服务及其他专用规则
+  - GEOSITE,github,GitHub
+  - RULE-SET,OneDrive,OneDrive
+  - DOMAIN,skyapi.live.net,OneDrive
+  - GEOSITE,onedrive,OneDrive
+  - GEOSITE,telegram,Telegram
+  - GEOIP,telegram,Telegram,no-resolve
+  - GEOSITE,twitter,X
+  - GEOIP,twitter,X,no-resolve
+  - GEOSITE,category-game-platforms-download,DIRECT
+  - GEOSITE,category-games-!cn,GAME
+  # Google Play 和流媒体共用 Stream 策略，优先于通用 Google 规则
+  - RULE-SET,GooglePlay,Stream
+  - DOMAIN-SUFFIX,gvt1.com,Stream
+  - DOMAIN,dl.google.com,Stream
+  # Google Voice / Lens
+  - DOMAIN-SUFFIX,voice.google.com,美国
+  - DOMAIN-SUFFIX,voice.telephony.goog,美国
+  - DOMAIN,lens.l.google.com,美国
+  # Google
+  - GEOSITE,google-cn,Google # Google CN 不走代理会导致香港等地区节点 Play Store 异常
+  - GEOSITE,google,Google
+  - GEOIP,google,Google,no-resolve
+  # Apple 中国区及中国大陆 CDN 直连
+  - RULE-SET,AppleCDN,DIRECT
+  - RULE-SET,AppleCN,DIRECT
+  # Apple 常规服务直连
+  - RULE-SET,AppleServices,DIRECT
+  # Apple 其余服务走 Apple 策略组（作为非中国 CDN / Apple 服务兜底）
+  - GEOSITE,apple,Apple
+  # Microsoft
+  - GEOSITE,microsoft@cn,DIRECT
+  - GEOSITE,microsoft,Microsoft
+  # 墨鱼站走代理（便于拉取远程重写模块）
+  - DOMAIN-SUFFIX,ddgksf2013.top,漏网之鱼
+  # 国内及兜底（海外域名规则置于 GEOIP,CN 之前，避免触发多余本地 DNS 预解析或被误判直连）
+  - GEOSITE,CN,DIRECT
+  - GEOSITE,geolocation-!cn,漏网之鱼
+  - GEOIP,CN,DIRECT
+  - MATCH,漏网之鱼

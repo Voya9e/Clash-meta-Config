@@ -10,11 +10,12 @@
 | --- | --- |
 | [Config.yaml](Config.yaml) | 完整配置，包含 DNS、TUN、Smart 参数、订阅提供者、代理组和分流规则。 |
 | [ConfigGUI.yaml](ConfigGUI.yaml) | 界面管理配置，包含订阅提供者、代理组和分流规则；已包含 DNS 上游分流，DNS 监听、增强模式、TUN、Smart 等由客户端管理。 |
+| [ConfigCON.yaml](ConfigCON.yaml) | **FlClash（Concord 内核，v0.9.6+）** 专用界面管理配置（**当前仅暂存于本仓库**）。基于 `ConfigGUI.yaml` 适配 Concord 内核，移除不兼容的 `override-expr`，启用原生无模型 `smart` 策略组，并合并部分 Quantumult X 精细规则与防误杀白名单。 |
 | [archive/ConfigTiny.yaml](archive/ConfigTiny.yaml) | 历史配置，已存档，停止维护（2026-11-30）。 |
 
 ## DNS 分流
 
-两份配置均通过“自动选择”访问 Cloudflare 和 Google DoH。引导解析仅使用阿里云的两个 IP 地址（`223.5.5.5`、`223.6.6.6`）。国内域名、直连出站与代理节点域名使用阿里云和 DNSPod（`doh.pub`），不设置并发 fallback。
+三份配置均通过“自动选择”访问 Cloudflare 和 Google DoH。引导解析仅使用阿里云的两个 IP 地址（`223.5.5.5`、`223.6.6.6`）。国内域名、直连出站与代理节点域名使用阿里云和 DNSPod（`doh.pub`），不设置并发 fallback。
 
 ## 运行参数
 
@@ -26,9 +27,10 @@
 ## 如何选择
 
 - 希望在 YAML 中管理 DNS、TUN 和内核参数，使用 `Config.yaml`。
-- 希望由客户端界面（如 OpenClash、Clash Party、FlClash）管理这些设置，使用 `ConfigGUI.yaml`。各客户端的具体选型与参数见下方「客户端推荐设置」。
+- 希望由客户端界面（如 OpenClash、Clash Party、FlClash Mihomo 内核）管理这些设置，使用 `ConfigGUI.yaml`。
+- 使用 **FlClash（Concord 内核）**，使用 `ConfigCON.yaml`（**仅暂存于本仓库**，后续可能移至独立仓库）。
 
-两份配置都需要填写自己的订阅地址，导入时选择其中一份使用。
+以上配置均需要填写自己的订阅地址，导入时按对应客户端选择其中一份使用。
 
 ## 快速开始
 
@@ -51,6 +53,15 @@
 
 订阅填写方式同上。保持客户端默认设置即可直接使用，如需更完善的分流、DNS 与 Smart 体验，可按下方对应客户端的推荐设置调整。
 
+### ConfigCON.yaml（暂存 · FlClash Concord 内核）
+
+> 本文件**仅暂存于本仓库**，专门面向搭载 **Concord 内核** 的 **FlClash（v0.9.6+，Android / Windows / macOS / Linux）**，不适用于 Mihomo 客户端。
+
+- 订阅填写方式同上；已移除 Concord 不支持的 `override-expr`（保留该字段会导致 Concord 将对应订阅置空为 0 节点）。
+- 自动选点组直接使用 Concord 原生无模型 `type: smart`（无需 LightGBM）。
+- Geo 数据库请保持 Concord 默认的 **`geoip.metadb`**（勿替换为仅含国家代码的 `country.mmdb`，如目录残留旧版 `Country.mmdb` 请先删除），以确保 `GEOIP,telegram / twitter / google / CN` 正常命中。
+- 建议在 FlClash 中关闭「覆写 DNS」，沿用文件内的上游分流与 `fake-ip-filter`；MITM 证书、排除名单与重写模块统一在 FlClash 界面管理。
+
 ## 客户端推荐设置
 
 ### 配置文件选型总览
@@ -60,20 +71,23 @@
 | **OpenClash** | `ConfigGUI.yaml` | OpenClash 启动时会按插件界面覆写 DNS、端口、嗅探、Geo 和 Smart 参数，使用 `ConfigGUI.yaml` 可避免与 YAML 冲突。 |
 | **Clash Party** | `ConfigGUI.yaml` | 界面原生管理 DNS、TUN、嗅探、Geo 和 Smart 覆写；如偏好纯 YAML 管理，也可用 `Config.yaml` 并关闭界面覆写。 |
 | **Clash Verge Rev** | `Config.yaml` | 默认直接沿用 YAML 中的 DNS、嗅探与 `geodata-mode`；若用 `ConfigGUI.yaml`，需在「全局扩展覆写配置」中补充嗅探、Geo 和 DNS 监听及增强模式。 |
-| **FlClash** | `ConfigGUI.yaml`（开启界面 DNS 覆写）或 `Config.yaml`（关闭界面 DNS 覆写） | FlClash 自带较强的界面覆写，二选一即可，避免客户端 DNS 覆写与 YAML 内 DNS 配置互相冲突。 |
+| **FlClash（Concord 内核）** | `ConfigCON.yaml`（暂存） | 专为 Concord 内核适配，移除不兼容的 `override-expr` 并启用原生无模型 `smart` 组，同时合并常用防误杀与精细规则。 |
+| **FlClash（Mihomo 内核）** | `ConfigGUI.yaml`（开启界面 DNS 覆写）或 `Config.yaml`（关闭界面 DNS 覆写） | FlClash 自带较强的界面覆写，二选一即可，避免客户端 DNS 覆写与 YAML 内 DNS 配置互相冲突。 |
 
 ### 所有客户端共用前提（必看）
 
 1. **运行模式**：选择 **规则模式（Rule）**。
-2. **必须启用 GeoData 模式（`geodata-mode: true`）**：
+2. **Geo 数据库要求**：
    - 本仓库的 `GEOIP` 规则用到了 `CN`、`google`、`twitter` 和 `telegram`（服务类 `GEOIP` 均已配置 `no-resolve`，避免 Fake-IP 模式下触发多余本地 DNS 解析）。
-   - 如果客户端关闭 DAT 模式而使用仅含中国 IP 的精简 `Country.mmdb`，`GEOIP,google / twitter / telegram` 会全部失效（条目数为 `0`），导致 Google、Telegram 等纯 IP 连接落入 `漏网之鱼` 或直连。
+   - **Mihomo 内核**：必须启用 GeoData 模式（`geodata-mode: true`）并使用完整版 `geoip.dat` 与 `geosite.dat`（或完整 `geoip.metadb`），避免精简 `Country.mmdb` 导致服务类 `GEOIP` 失效。
+   - **Concord 内核（`ConfigCON.yaml`）**：不读取 `GeoIP.dat`，请保持默认的 **`geoip.metadb`** 与 `GeoSite.dat`。
    - 推荐使用完整版数据库（已有可访问的镜像也可以使用）：
-     - GeoIP：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
+     - GeoIP (MMDB / Concord)：[geoip.metadb](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb)
+     - GeoIP (DAT / Mihomo)：[geoip.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat)
      - GeoSite：[geosite.dat](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat)
 3. **开启域名嗅探（Sniffer）**：建议至少启用 `TLS` 与 `HTTP`（按需启用 `QUIC` 和 `parse-pure-ip`），确保透明代理或 TUN 模式下能还原域名命中 `GEOSITE` 与 `RULE-SET`。
 4. **规则集拉取**：配置包含远程 `rule-providers`（`AWAvenue-Ads`、`BankHK`、`GooglePlay`、`Apple*`、`OneDrive` 等），首次启动后建议确认规则集已正常拉取（非空）。
-5. **Smart 内核说明**：两份配置默认使用 `type: url-test` 以兼容官方 Mihomo 内核；`proxy-providers` 已预留 `[A] `、`[B] ` 前缀，切换为 Smart 内核后可直接按前缀设置 `policy-priority`（如 `A:2.0;B:0.5`）。
+5. **Smart 内核说明**：`Config.yaml` 与 `ConfigGUI.yaml` 默认使用 `type: url-test` 以兼容官方 Mihomo 内核；`ConfigCON.yaml` 直接使用 Concord 原生 `type: smart`。`proxy-providers` 已预留 `[A] `、`[B] ` 前缀，可按前缀设置 `policy-priority`。
 
 ---
 
@@ -147,16 +161,21 @@
 
 ### 4. FlClash（Android / Windows / macOS / Linux）
 
-FlClash 的界面覆写权重较高，建议以下两种方式二选一：
+- **FlClash（Concord 内核，v0.9.6+）—— 推荐使用 `ConfigCON.yaml`（暂存）**
+  - 在 FlClash 设置中**关闭「覆写 DNS」**，直接沿用 `ConfigCON.yaml` 中的上游分流与 `fake-ip-filter`；保持 Fake-IP 与域名嗅探开启。
+  - 保持 Concord 默认的 **`geoip.metadb`** 与 `GeoSite.dat`，不要替换为精简 `Country.mmdb`。
+  - 如启用 MITM 去广告与脚本重写，请在 FlClash 的 **MITM / 模块** 界面安装信任 CA，并按需导入排除名单与模块。
 
-- **方式 A（推荐，省心）：导入 `ConfigGUI.yaml` + 使用界面覆写**
-  - 如开启 DNS 覆写，请同步 YAML 中的 DNS 分流和代理组标记。界面不支持时使用方式 B。
-  - 确认 `fake-ip-filter` 不含 `'*'`。
-- **方式 B：导入 `Config.yaml` + 关闭界面 DNS 覆写**
-  - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns`、`direct-nameserver` 与 `nameserver-policy`。
-- **Geo 数据库与嗅探（两种方式均必做）**
-  - 在设置 / 覆写中确保开启 **GeoData 模式（`geodata-mode: true`）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并手动更新一次。
-  - 确保开启 **域名嗅探（Sniffer）**（`TLS`、`HTTP`、`QUIC`）。
+- **FlClash（旧版 Mihomo 内核）—— 以下两种方式二选一：**
+  - **方式 A（推荐，省心）：导入 `ConfigGUI.yaml` + 使用界面覆写**
+    - 如开启 DNS 覆写，请同步 YAML 中的 DNS 分流和代理组标记。界面不支持时使用方式 B。
+    - 确认 `fake-ip-filter` 不含 `'*'`。
+  - **方式 B：导入 `Config.yaml` + 关闭界面 DNS 覆写**
+    - 在 FlClash 设置中**关闭「覆写 DNS」**，直接使用 `Config.yaml` 内的 `dns`、`direct-nameserver` 与 `nameserver-policy`。
+  - **Geo 数据库与嗅探（Mihomo 内核必做）**
+    - 在设置 / 覆写中确保开启 **GeoData 模式（`geodata-mode: true`）**，使用完整版 `geoip.dat` 与 `geosite.dat` 并手动更新一次。
+    - 确保开启 **域名嗅探（Sniffer）**（`TLS`、`HTTP`、`QUIC`）。
+
 - **移动端（Android）专项建议**
   - 使用 VPN / TUN 模式接管流量，开启「绕过局域网」，按需将国内银行、政务类 App 加入分应用绕过列表。
   - 若移动网络环境下 IPv6 导致分流异常或延迟变高，可在设置中关闭 IPv6。
@@ -166,7 +185,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 ### 配置后快速自检
 
-- **规则检查**：在客户端「规则」页面确认 `GEOIP,telegram`、`GEOIP,twitter`、`GEOIP,google`、`GEOIP,CN` 条目数均大于 `0`（若为 `0`，说明未正确启用 `GeoIP.dat` 模式）。
+- **规则检查**：在客户端「规则」页面确认 `GEOIP,telegram`、`GEOIP,twitter`、`GEOIP,google`、`GEOIP,CN` 条目数均大于 `0`（若为 `0`，Mihomo 请检查 `GeoIP.dat` 模式，Concord 请检查是否使用了 `geoip.metadb`）。
 - **规则集检查**：在「规则集 / Providers」页面确认 `OneDrive`（18 条）、`AWAvenue-Ads`、`BankHK`、`GooglePlay`、`Apple*` 均已拉取成功且条目数非空。
 - **分流验证**：
   - OneDrive 下载连接（`my.microsoftpersonalcontent.com`、`*.sharepoint.com`、`onedrive*.blob.core.windows.net`）应命中 `OneDrive`；
@@ -183,7 +202,7 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 - **金融**：PayPal、[BankHK](https://github.com/Voya9e/Rules/blob/main/BankHK/BankHK.yaml)、Crypto。两份配置均在广告规则后引用香港银行远程规则，每 24 小时更新。 `BankHK` 默认直连，可手动选区。升级后若保留了旧选择，请手动切回直连。
 - **AI**：AI 服务及 Apple Intelligence / Siri 相关域名
-- **视频与下载**：YouTube、Twitch、X 的 `twimg.com` 资源及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
+- **视频与下载**：YouTube、Twitch 与 X 的 `twimg.com` 资源及 Google Play 相关下载走 `Stream` 策略组；TikTok 使用独立策略组
 - **其他服务**：Telegram、GitHub、OneDrive、游戏和 X
 - **平台与兜底**：Google、Apple、Microsoft、国内直连及漏网之鱼
 - **地区节点**：香港、台湾、韩国、日本、美国、新加坡及其他地区
@@ -194,10 +213,10 @@ FlClash 的界面覆写权重较高，建议以下两种方式二选一：
 
 ## 自定义提示
 
-- 订阅与自动选点组设置位于两份配置的“基础配置”区域；分流行为通过 `proxy-groups` 和 `rules` 调整。
+- 订阅与自动选点组设置位于配置文件的“基础配置”区域；分流行为通过 `proxy-groups` 和 `rules` 调整。
 - 代理组名称需要与规则中使用的策略组名称一致。
 - 如果修改了订阅提供者名称，也要同步更新 `use` 列表。
-- 规则集按 YAML 中的地址更新；`Config.yaml` 提供 Geo 数据设置，`ConfigGUI.yaml` 的 Geo 数据由客户端管理。
+- 规则集按 YAML 中的地址更新；`Config.yaml` 提供 Geo 数据设置，`ConfigGUI.yaml` 与 `ConfigCON.yaml` 的 Geo 数据由客户端管理。
 
 ## 致谢
 
