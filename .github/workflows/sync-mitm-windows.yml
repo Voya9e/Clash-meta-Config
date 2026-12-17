@@ -1,0 +1,44 @@
+name: Sync mitm-windows.sgmodule
+
+on:
+  schedule:
+    # Every 7 days (Sunday 02:15 UTC / 10:15 CST, staggered 15 min after Android)
+    - cron: '15 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mitm-modules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync mitm-windows.sgmodule from upstreams
+        run: python scripts/sync_mitm.py --target windows
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet mitm-windows.sgmodule; then
+            echo "No changes to mitm-windows.sgmodule."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mitm-windows.sgmodule
+          git commit -m "chore(mitm): sync mitm-windows.sgmodule from upstreams"
+          git pull --rebase origin main
+          git push origin main
