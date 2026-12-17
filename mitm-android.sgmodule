@@ -1,0 +1,324 @@
+#!name=Android Root MITM 与去广告综合模块
+#!desc=顶部置顶排除银行/金融/AI/邮箱/账户域名，下方整合 QuantumultX-Config 的核心重写规则（含知乎、百度网盘已转换规则）与 B 站 PCDN 屏蔽；仅适用于已 Root 的 Android 设备（需将 FlClash CA 安装至系统证书存储）。
+#!category=MITM
+
+[Rule]
+# B 站 PCDN 屏蔽
+DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT
+# 高德 / 闲鱼 / 微博 / 贴吧 配套分流
+DOMAIN-SUFFIX,optimus-ads.amap.com,DIRECT
+DOMAIN-SUFFIX,iyes.youku.com,REJECT
+DOMAIN,sdkapp.uve.weibo.com,DIRECT
+DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+IP-CIDR,180.76.76.200/32,REJECT,no-resolve
+
+[rewrite_local]
+# ======= 1. Google & Google Maps 重定向 ======= #
+^https?:\/\/(www\.)?(g|google)\.cn url 302 https://www.google.com
+^https?:\/\/(ditu|maps)\.google\.cn url 302 https://maps.google.com
+
+# ======= 2. 哔哩哔哩 Upos 重定向 ======= #
+^https?:\/\/upos-hz-mirrorakam\.akamaized\.net\/(.*) url 302 https://upos-sz-mirrorcos.bilivideo.com/$1
+
+# ======= 3. YouTube 去广告 (@Maasea / @ddgksf2013) ======= #
+(^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) url 302 $1$2$3
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).+&oad url reject-200
+^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch) url script-response-body https://raw.githubusercontent.com/Maasea/sgmodule/refs/heads/master/Script/Youtube/youtube.response.js
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads url reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) url reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext url reject-200
+
+# ======= 4. 哔哩哔哩广告净化 Lite (@ddgksf2013) ======= #
+^https?:\/\/app\.bilibili\.com\/x\/v2\/splash\/show url reject-200
+^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/list url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/account\/myinfo\? url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/feed\/index url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/resource\/show\/tab url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/account\/mine url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/resource\/top\/activity url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/search\/square url script-response-body https://ddgksf2013.top/scripts/bilibili.ads.js
+
+# ======= 5. 小红书净化 + 去水印 (@ddgksf2013) ======= #
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/notes\/recommend_info\? url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/tabfeed url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/video\/save url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/live_photo\/save url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/system_service\/splash url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/notes\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/widgets url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/redtube\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/videofeed\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/feed\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/imagefeed url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/system_service\/splash_config url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/homefeed\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/system_service\/config\? url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/hot_list url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/hint url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/homefeed\/categories url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/trending url script-response-body https://ddgksf2013.top/scripts/redbook.ads.js
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/gslb url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/httpdns url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/(tag\/)?ads url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/v\d+\/stateReport url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/data\/native\/matrix_switches url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/user\/teenager\/status url reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/guide\/home_guide url reject-200
+
+# ======= 6. 知乎净化助手 2.0 (提取自 zhihu.ads.js) ======= #
+^https?:\/\/118\.89\.204\.198 url reject-200
+^https?:\/\/103\.41\.167\.237 url reject-200
+^https?:\/\/2402:4e00:1200:ed00:0:9089:6dac:96b6 url reject-200
+^https?:\/\/api\.zhihu\.com\/ab\/api\/v1\/products\/zhihu\/platforms\/ios\/config url reject-200
+^https?:\/\/api\.zhihu\.com\/unlimited/go/my_card url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/commercial_api.*launch_v2 url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/brand\/question\/\d+/card\? url reject-dict
+^https?:\/\/www\.zhihu\.com\/api\/v\d+\/brand\/question/\d+/card\? url reject-dict
+^https?:\/\/api\.zhihu\.com\/moments\/tab_v2 url reject-dict
+^https?:\/\/api\.zhihu\.com\/(notifications\/v\d\/count) url reject-dict
+^https?:\/\/www\.zhihu\.com\/api\/v\d\/answers\/\d+\/recommendations url reject-dict
+^https?:\/\/api\.zhihu\.com\/me\/guides url reject-dict
+^https?:\/\/api\.zhihu\.com\/moments\/recent url reject-dict
+^https?:\/\/api\.zhihu\.com\/api\/v4\/ecom_data\/config url reject-dict
+^https?:\/\/api\.zhihu\.com\/content-distribution-core\/bubble\/common\/settings url reject-dict
+^https?:\/\/api\.zhihu\.com\/feed\/render\/revisit\/current_reading url reject-dict
+^https?:\/\/api\.zhihu\.com\/feed\/render\/revisit\/tag_config url reject-dict
+^https?:\/\/.*zhihu\.com\/commercial_api url reject-dict
+^https?:\/\/.*zhihu\.com\/ad-style-service\/request url reject
+^https?:\/\/api\.zhihu\.com\/people/self$ url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/www\.zhihu\.com\/api\/v\d\/articles\/\d+\/recommendation url reject-dict
+^https?:\/\/api\.zhihu\.com\/topstory\/recommend url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/search\/preset_words url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/search\/recommend_query url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/bazaar\/vip_tab\/tabs url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/v2\/topstory\/hot-lists url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/api\/v4\/profile\/cards url reject-dict
+^https?:\/\/api\.zhihu\.com\/bazaar\/vip_tab\/header url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/drama\/hot-drama-list url reject
+^https?:\/\/api\.zhihu\.com\/next-data url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/next-render url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/www\.zhihu\.com\/api\/v4\/topics\/rank_list\/question\/\d+\/related url reject
+^https?:\/\/api\.zhihu\.com\/(v4\/)?questions\/\d+\/feeds url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/www\.zhihu\.com\/appview\/v2\/answer\/ url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/bazaar\/vip_tab\/modules url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/user-credit\/basis url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/notifications\/v3\/(message|timeline\/entry\/system_message) url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/api\.zhihu\.com\/commercial_api\/app_float_layer url reject
+^https?:\/\/api\.zhihu\.com\/moments_v3 url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+^https?:\/\/www\.zhihu\.com\/api\/v4\/search\/related_queries\/answer\/ url reject-dict
+^http:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/v2\/resolv url reject-200
+^https?:\/\/api\.zhihu\.com\/root\/window url reject-dict
+^https?:\/\/www\.zhihu\.com\/appview\/v\d\/zhmore url reject-200
+^https?:\/\/.*zhihu.com\/(answers|articles)\/v\d url jsonjq-response-body '.third_business |= del(.related_queries, .ring)'
+https://api.zhihu.com/search/hot_search url script-response-body https://ddgksf2013.top/scripts/zhihu.ads.js
+
+# ======= 7. 微博 & 微博国际版净化 (@ddgksf2013 / @zmqcherish) ======= #
+^https?:\/\/api\.weibo\.cn\/\d\/statuses\/container_detail url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/api\.weibo\.cn\/\d\/statuses\/container_positive url reject-200
+^https?:\/\/api\.weibo\.cn\/\d\/push\/info url reject-200
+^https?:\/\/api\.weibo\.cn\/\d\/ug\/checkin\/stream url jsonjq-response-body '.items |= map(select(.category != "card"))'
+^https?:\/\/api\.weibo\.cn\/.*account\/recommend_interesttags url reject-dict
+^https?:\/\/api\.weibo\.cn\/.*\/media_homelist url reject-200
+^https?:\/\/api\.weibo\.cn\/.*finder\/searchbarchange url reject-200
+^https?:\/\/api\.weibo\.cn\/\d\/ad\/preload url reject-dict
+^https?:\/\/api\.weibo\.cn\/\d\/groups\/allgroups\/v\d url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/api\.weibo\.cn\/\d\/profile\/recommend_popuser url reject-dict
+^https?:\/\/boot.*weibo\.com\/v\d\/ad\/preload url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/api\.weibo\.cn\/\d\/\w{5}\/(statuses_unread_hot_timeline|timeline) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/boot.*weibo\.com\/v\d\/ad\/realtime url reject-200
+^https?:\/\/api\.weibo\.cn\/\d\/video\/tiny_stream_mid_detail url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/api\.weibo\.cn\/.*discovery_home_bottom_getdotinfo url reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d/push/daily url reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/\w{5}\/cardlist url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/(preload-click|preload-impression)\.uve\.weibo\.com\/(interface\/wbpullad\/wbpullad_click\.php|wbapplua\/get_wbpullad_log\.lua) url reject
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkconfig\.php url reject
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/hot\/hours_spotlight url reject-dict
+^https://api.weibo.cn/2/!/client/light_skin url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https://new.vip.weibo.cn/littleskin/preview url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/(searchall|page\?|0flowpage) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/statuses/(unread_)?friends(/|_)timeline url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/groups/timeline url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/statuses/(container_timeline|unread_hot_timeline|extend|video_mixtimeline|unread_topic_timeline) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/profile/(me|container_timeline) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/video/(community_tab|remind_info|tiny_stream_video_list) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/search/(finder|container_timeline|container_discover) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/(checkin/show|\!/live/media_homelist|container/get_item) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/cardlist url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=open_app url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/api\.weibo\.cn\/\d\/cardlist\?v_f=.*Weibo_intl url reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?a=hot_search_users url reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/ad\/weibointl\? url reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php.*a=get_searching_info url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_search_info.json
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php.*feed&a=search_topic url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_search_topic.json
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php.*get_coopen_ads url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?://(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php.*a=trends url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=user_center url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=search_topic url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weibo_json.js
+
+# ======= 8. 阿里系 AMDC 通用处理 (高德 / 闲鱼 / 菜鸟 / 淘票票共用) ======= #
+^http:\/\/amdc\.m\.taobao\.com url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
+^http:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/amdc\/mobileDispatch url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
+
+# ======= 9. 高德地图净化 (@ddgksf2013) ======= #
+^https?:\/\/.*\.amap\.com\/ws\/aos\/alimama\/splash_screen url reject-200
+^https?:\/\/.*\.amap\.com\/v\d\/ai_rec\/ url reject-dict
+^https?:\/\/.*\.amap\.com\/ws\/message\/notice\/list url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/faas\/amap-navigation\/card-service-route-plan\? url reject-dict
+^https?:\/\/.*\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/shield\/search\/nearbyrec_smart url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/promotion-web\/resource url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/boss\/order_web\/\w{8}_information url reject-200
+^https?:\/\/.*\.amap\.com\/ws\/faas\/amap-navigation\/main-page url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/asa\/ads_attribution url reject
+^https?:\/\/.*\.amap\.com\/ws\/valueadded\/alimama\/splash_screen url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/msgbox\/pull url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaas url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/shield\/search\/new_hotword url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amap.js
+^https?:\/\/.*\.amap\.com\/ws\/shield\/scene\/recommend url reject-dict
+^https?:\/\/.*\.amap\.com\/uploadimg\/\w+\.gif url reject-img
+^https?:\/\/.*\.amap\.com\/ws\/valueadded\/weather url reject-dict
+
+# ======= 10. 网易云音乐净化 (@ddgksf2013) ======= #
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/home\/framework\/tab url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/page\/discovery\/resource\/show url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/page\/rcmd\/resource\/show url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/ios\/upgrade\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/default\/keyword\/list url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/rcmd\/keyword\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/chart\/list url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/chart\/detail url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/suggest\/keyword\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/search\/specialkeyword\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/ad\/loading\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/ad\/loading\/current url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/ad\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/position\/show\/resource url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/link\/scene\/show\/resource url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/content\/activity\/music\/jar\/template\/list url reject-200
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/vip\/cashier\/tspopup\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/sp\/flow\/popup\/query url reject-200
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/vipnewcenter\/app\/resource\/newaccountpage url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/side-bar\/mini-program\/music-service\/account url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/delivery\/deliver url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/delivery\/batch-deliver url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/vipmall\/couponcfg\/get url reject-200
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/yunbei\/account\/entrance\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/creator\/musician\/reminder\/message\/get url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/batch url script-response-body https://gist.githubusercontent.com/ddgksf2013/4f53b7c6083678df25fecc8ff68b52c4/raw/netease.adblock.js
+^https?:\/\/interface(\d)?\.music\.163\.com\/w?eapi\/(resource-exposure\/)?activity url reject-200
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/comment\/feed\/inserted\/resources url reject-200
+^https?:\/\/interface(\d)?\.music\.163\.com\/e?api\/resource-exposure\/config url reject-200
+
+# ======= 11. 闲鱼净化 (@ddgksf2013) ======= #
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads url reject-200
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.user.strategy.list url jsonjq-response-body '.data.strategies = [{}]'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.ad.expose url reject-200
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlehome.home.circle.list url jsonjq-response-body '.data.circleList |= map(select(.bizCode != "saveMoney"))'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlehome.home.nextfresh url jsonjq-response-body '.data.homeTopList |= [ .[0] ] | .data.sections |= map(select(.data.bizType == "item"))'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlemtopsearch.search.shade url jsonjq-response-body '.data.singleShadeWords =[{}]'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlemtopsearch.item.search.activate url jsonjq-response-body '.data.cardList = [{}]'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlemtopsearch.search.discover url jsonjq-response-body 'del(.data.resultList)'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.user.page.my.adapter url jsonjq-response-body '.data.ability=[] | .data.container.sections |= map(select(.sectionBizCode | test("head|user|trade")))'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.item.buy.feeds url jsonjq-response-body 'del(.data.sections)'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.local.home url jsonjq-response-body '.data.sections |= map(select(.data.bizType == "item"))'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idlemtopsearch.search url jsonjq-response-body '.data.resultList |= map(select(.data.item.main.clickParam.args.biz_type == "item"))'
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.item.recommend url jsonjq-response-body '.data.cardList |= map(select(.cardData.bizType != "mamaAD"))'
+
+# ======= 12. 菜鸟净化 (@ddgksf2013) ======= #
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.homepage\.merge\.get\.cn url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.protocol\.homepage\.get\.cn url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/cainiao_json.js
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(?!.*_home) url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.mshow\.cn url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.app\.home\.v\d+\.bottom\.area url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\. url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.alimama\.abyss\.unionpage\.get url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad url reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.consultmerge url reject-200
+
+# ======= 13. 彩云天气净化 (@ddgksf2013) ======= #
+^https?:\/\/wrapper\.cyapi\.cn\/v\d\/activity url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/api\.caiyunapp\.com\/v\d\/activity url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/operation/homefeatures url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/notification/message_center url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/config/cypage url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/operation/feeds url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/operation/banners url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/operation/features url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/starplucker\.cyapi\.cn\/v\d/campaigns url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js
+^https?:\/\/ad\.cyapi\.cn\/v\d url reject-200
+
+# ======= 14. 什么值得买净化 (@blackmatrix7 / @ddgksf2013) ======= #
+^https?:\/\/s-api.smzdm\.com\/sou\/search_default_keyword url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/other_modul url reject-200
+^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/user_related_modul url reject-200
+^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/wiki_related_modul url reject-200
+^https?:\/\/app-api\.smzdm\.com\/util\/loading url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/.*zdmimg\.com\/cpm\/api\/v\d\/advert_distribution\/get_all_advertise url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/homepage-api\.smzdm\.com\/v3\/home url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/haojia-api\.smzdm\.com\/home\/list url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/haojia\.m\.smzdm\.com\/detail_modul\/article_releated_modul url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/baike-api\.smzdm\.com\/home_v3\/list url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/s-api\.smzdm\.com\/sou\/list_v10 url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/s-api\.smzdm\.com\/sou\/filter\/tags\/hot_tags url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+^https?:\/\/zhiyou\.m\.smzdm\.com\/user\/vip\/ajax_get_banner url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/smzdm_json.js
+
+# ======= 15. 淘票票净化 (@ddgksf2013) ======= #
+https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryloadingbanner url jsonjq-response-body '.data.returnValue={}'
+https://acs.m.taobao.com/gw/mtop.film.independentadvertiseapi.querypreloadadvertise url jsonjq-response-body '.data.returnValue=[]'
+https://acs.m.taobao.com/gw/mtop.film.mtopsearchapi.getranklistbytypeforsearch url jsonjq-response-body '.data.returnValue={}'
+https://acs.m.taobao.com/gw/mtop.film.mtopintegrationapi.homeconfig url jsonjq-response-body '.data.returnValue={}'
+https://acs.m.taobao.com/gw/mtop.film.mtopindependentadvertiseapi.queryadvertise url jsonjq-response-body '.data.returnValue=[]'
+https://acs.m.taobao.com/gw/mtop.film.life.aristotle.get url jsonjq-response-body '.data.nodes[]?.nodes |= map(select(.data.componentId | IN("tpp_banner_loop", "tpp_guess_like") | not))'
+https://acs.m.taobao.com/gw/mtop.film.life.popup.get url jsonjq-response-body '.data={}'
+https://acs.m.taobao.com/gw/mtop.film.mtopitemadvertiseapi.queryadvertise url jsonjq-response-body 'del(.data.returnValue)'
+
+# ======= 16. 百度贴吧净化 (@app2smile / @ddgksf2013) ======= #
+^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/search\/discover url jsonjq-response-body '.data.discover_list = []'
+^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/sidebar\/home url jsonjq-response-body 'del(.game_center, .tools, .vip_banner, .task_list)'
+^https?:\/\/tieba(c)?\.baidu\.com\/c\/u\/user\/profile url jsonjq-response-body 'del(.duxiaoman, .namoaixud, .namoaixud_entry, .recom_naws_list, .duxiaoman_entry, .vip_banner) | .zone_info |= map(select(.type == "common_func" or .type == "auxiliary_func"))'
+^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/forum\/forumGuide url jsonjq-response-body '.hot_search = []'
+^https?:\/\/tieba(c)?\.baidu\.com\/mo\/q\/search\/startPage url jsonjq-response-body 'del(.data)'
+^https?:\/\/tieba(c)?\.baidu\.com\/c\/f\/ad\/getFeedAd url reject-200
+^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/c\/f\/(frs\/(page|threadlist|generalTabList)|pb\/page|excellent\/personalized)\?cmd url script-response-body https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-proto.js
+
+# ======= 17. 百度网盘净化 + 倍速解锁 (提取自 bdpan.ads.js / bdpan.unlock.js) ======= #
+^https?:\/\/pan\.baidu\.com\/api\/getconfig url reject-dict
+^https?:\/\/afd\.baidu\.com\/afd\/entry url script-response-body https://ddgksf2013.top/scripts/bdpan.ads.js
+^https?:\/\/.*baidu\.com\/rest\/.*\/membership\/(proxy\/)?guide url reject-200
+^https?:\/\/pan\.baidu\.com\/act\/v\d\/(bchannel|welfare)\/list url reject-200
+^https?:\/\/pan\.baidu\.com\/rest\/.*\/pcs\/ad url reject-200
+^https?:\/\/pan\.baidu\.com\/act\/api\/activityentry url reject-200
+^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user\?method=gamecenter url script-response-body https://ddgksf2013.top/scripts/bdpan.ads.js
+^https:\/\/pan\.baidu\.com\/feed\/hotlist url reject-200
+^https?:\/\/.*zhangyuyidong\.cn\/api\/zysdk url reject-200
+^https?:\/\/pan\.baidu\.com\/api\/getsyscfg url reject-dict
+^https:\/\/pan\.baidu\.com\/queryintent\/queryhint url reject-200
+^https:\/\/pan\.baidu\.com\/coins\/center\/notice url reject-200
+^https:\/\/pan\.baidu\.com\/feed\/cardinfos url script-response-body https://ddgksf2013.top/scripts/bdpan.ads.js
+^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist url jsonjq-response-body '.result.list=[]'
+^https:\/\/pan\.baidu\.com\/recommend\/shortseries\/list url reject-dict
+^https:\/\/pan\.baidu\.com\/api\/streaming\?app_id=\d+&type=M3U8_HQ_1080 url script-request-header https://ddgksf2013.top/scripts/bdpan.unlock.js
+^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user url script-response-body https://ddgksf2013.top/scripts/bdpan.unlock.js
+
+# ======= 18. Reddit 增强 (@ddgksf2013) ======= #
+^https?:\/\/gql-fed\.reddit\.com\/$ url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/reddit.js
+
+# ======= 19. Spotify VIP 去广告 (@app2smile) ======= #
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize$ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-qx-header.js
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)$ url script-response-body https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-proto.js
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(artistview\/v1\/artist|album-entity-view\/v2\/album)\/ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js
+
+# ======= 20. 微信解锁被屏蔽 URL / 豆瓣移动网页 / BoxJS ======= #
+^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weixin110.js
+^https?:\/\/m\.douban\.com\/(home_guide|movie|tv|book|group|music) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/douban.js
+^https?:\/\/(.+\.)?boxjs\.(com|net) url script-analyze-echo-response https://raw.githubusercontent.com/chavyleung/scripts/master/box/chavy.boxjs.js
+
+[MITM]
+h2 = true
+hostname = %INSERT% -testflight.apple.com, -*.fcbox.com, -*huami.com, -*amemv.com, -*snssdk.com, -www.google.com, -redirector*.googlevideo.com, -openai.com, -*.openai.com, -chatgpt.com, -*.chatgpt.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -gemini.google.com, -aistudio.google.com, -generativelanguage.googleapis.com, -alkalimakersuite-pa.googleapis.com, -gemini-pa.googleapis.com, -proactivebackend-pa.googleapis.com, -hotmail.com, -*.hotmail.com, -outlook.com, -*.outlook.com, -outlookmobile.com, -*.outlookmobile.com, -office365.com, -*.office365.com, -office.com, -*.office.com, -microsoftonline.com, -*.microsoftonline.com, -microsoft.com, -*.microsoft.com, -live.com, -*.live.com, -msauth.net, -*.msauth.net, -msftauth.net, -*.msftauth.net, -azureedge.net, -*.azureedge.net, -gmail.com, -*.gmail.com, -googlemail.com, -*.googlemail.com, -googleusercontent.com, -*.googleusercontent.com, -mail.google.com, -accounts.google.com, -gmail.googleapis.com, -oauth2.googleapis.com, -securetoken.googleapis.com, -icloud.com, -*.icloud.com, -icloud.com.cn, -*.icloud.com.cn, -icloud-content.com, -*.icloud-content.com, -me.com, -*.me.com, -mac.com, -*.mac.com, -account.apple.com, -appleid.apple.com, -idmsa.apple.com, -hsbc.com.hk, -*.hsbc.com.hk, -vam-hk.cloud1.vv1865.com, -*.vam-hk.cloud1.vv1865.com, -hangseng.com, -*.hangseng.com, -bochk.com, -*.bochk.com, -hkbea.com, -*.hkbea.com, -sc.com, -*.sc.com, -citibank.com.hk, -*.citibank.com.hk, -dbs.com.hk, -*.dbs.com.hk, -icbcasia.com, -*.icbcasia.com, -asia.ccb.com, -*.asia.ccb.com, -ocbc.com.hk, -*.ocbc.com.hk, -ocbcwhhk.com, -*.ocbcwhhk.com, -ncb.com.hk, -*.ncb.com.hk, -cncbinternational.com, -*.cncbinternational.com, -cmbwinglungbank.com, -*.cmbwinglungbank.com, -dahsing.com, -*.dahsing.com, -za.group, -*.za.group, -cdn.zaticdn.com, -*.cdn.zaticdn.com, -welab.bank, -*.welab.bank, -fusionbank.com, -*.fusionbank.com, -mox.com, -*.mox.com, -paypal.com, -*.paypal.com, -paypalobjects.com, -*.paypalobjects.com, -interactivebrokers.com, -*.interactivebrokers.com, -ibkr.com, -*.ibkr.com, -ibkrllc.com, -*.ibkrllc.com, -schwab.com, -*.schwab.com, -moomoo.com, -*.moomoo.com, -futunn.com, -*.futunn.com, -futu5.com, -*.futu5.com, -coinbase.com, -*.coinbase.com, -binance.com, -*.binance.com, -kraken.com, -*.kraken.com, -okx.com, -*.okx.com
+hostname = %APPEND% www.google.cn, google.cn, g.cn, ditu.google.cn, maps.google.cn, upos-hz-mirrorakam.akamaized.net, *.googlevideo.com, www.youtube.com, s.youtube.com, youtubei.googleapis.com, app.bilibili.com, *.xiaohongshu.com, www.zhihu.com, api.zhihu.com, page-info.zhihu.com, zhuanlan.zhihu.com, appcloud2.zhihu.com, m-cloud.zhihu.com, 118.89.204.198, 103.41.167.237, 103.41.167.236, 103.41.167.234, 103.41.167.235, 103.41.167.226, 2402:4e00:1200:ed00:0:9089:6dac:96b6, api.weibo.*, *.api.weibo.*, mapi.weibo.*, *.uve.weibo.com, new.vip.weibo.cn, boot.biz.weibo.com, m5.amap.com, m5-zb.amap.com, center.amap.com, amap-aos-info-nogw.amap.com, ai.amap.com, interface*.music.163.com, acs.m.goofish.com, g-acs.m.goofish.com, *.cainiao.com, guide-acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn, ad.cyapi.cn, app-api.smzdm.com, *.zdmimg.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, baike-api.smzdm.com, s-api.smzdm.com, zhiyou.m.smzdm.com, acs.m.taobao.com, tieba.baidu.com, tiebac.baidu.com, pan.baidu.com, afd.baidu.com, gql-fed.reddit.com, spclient.wg.spotify.com, *spclient.spotify.com, weixin110.qq.com, security.wechat.com, m.douban.com, boxjs.com, boxjs.net, *.boxjs.com, *.boxjs.net

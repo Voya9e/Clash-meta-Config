@@ -1,0 +1,44 @@
+#!name=Windows 桌面端 MITM 与实用重写模块
+#!desc=顶部置顶排除银行/金融/AI/邮箱/账户域名，下方提供适合 Windows 桌面端（FlClash Concord 内核）的轻量重定向、外链直达、B站 PCDN/Upos 优化、YouTube 网页广告接口精简与微信外链解锁。
+#!category=MITM
+
+[Rule]
+# B 站 PCDN 屏蔽（纯分流规则，无 MITM 开销）
+DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT
+
+[URL Rewrite]
+# ======= Google & Google Maps 重定向 ======= #
+^https?:\/\/(www\.)?(g|google)\.cn https://www.google.com 302
+^https?:\/\/(ditu|maps)\.google\.cn https://maps.google.com 302
+
+# ======= B 站 Upos 海外 Akamai 重定向至腾讯 COS ======= #
+^https?:\/\/upos-hz-mirrorakam\.akamaized\.net\/(.*) https://upos-sz-mirrorcos.bilivideo.com/$1 302
+
+# ======= 维基百科移动版自动切桌面版 ======= #
+^https?:\/\/([a-z-]+)\.m\.wikipedia\.org\/(.*) https://$1.wikipedia.org/$2 302
+
+# ======= 主流站点外链直达（跳过安全中间页，仅对无编码路径做安全 307 跳转） ======= #
+^https?:\/\/link\.zhihu\.com\/\?target=(https?)%3A\/\/((?!.*%(?:2[Ff6]|3[AaDdFf]))[^\s]+)$ $1://$2 307
+^https?:\/\/link\.csdn\.net\/\?target=(https?)%3A\/\/((?!.*%(?:2[Ff6]|3[AaDdFf]))[^\s]+)$ $1://$2 307
+^https?:\/\/link\.juejin\.cn\/\?target=(https?)%3A\/\/((?!.*%(?:2[Ff6]|3[AaDdFf]))[^\s]+)$ $1://$2 307
+^https?:\/\/www\.jianshu\.com\/go-wild\?ac=2&url=(https?)%3A\/\/((?!.*%(?:2[Ff6]|3[AaDdFf]))[^\s]+)$ $1://$2 307
+
+# ======= B 站视频链接去除常见追踪参数（保留含 p=/t= 等正常参数的链接） ======= #
+^https?:\/\/www\.bilibili\.com\/video\/(BV[0-9A-Za-z]+|av\d+)(\/?)\?(?:spm_id_from|vd_source)=[^&#]+(?:&(?:spm_id_from|vd_source)=[^&#]+)*$ https://www.bilibili.com/video/$1$2 302
+
+# ======= YouTube 网页端轻量广告/埋点接口拦截（不解密 googlevideo 视频流） ======= #
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads - reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) - reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext - reject-200
+
+[rewrite_local]
+# ======= 微信解锁被屏蔽的 URL ======= #
+^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/weixin110.js
+
+# ======= BoxJS 本地脚本参数面板 ======= #
+^https?:\/\/(.+\.)?boxjs\.(com|net) url script-analyze-echo-response https://raw.githubusercontent.com/chavyleung/scripts/master/box/chavy.boxjs.js
+
+[MITM]
+h2 = true
+hostname = %INSERT% -testflight.apple.com, -*.fcbox.com, -*huami.com, -*amemv.com, -*snssdk.com, -www.google.com, -openai.com, -*.openai.com, -chatgpt.com, -*.chatgpt.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -gemini.google.com, -aistudio.google.com, -generativelanguage.googleapis.com, -alkalimakersuite-pa.googleapis.com, -gemini-pa.googleapis.com, -proactivebackend-pa.googleapis.com, -hotmail.com, -*.hotmail.com, -outlook.com, -*.outlook.com, -outlookmobile.com, -*.outlookmobile.com, -office365.com, -*.office365.com, -office.com, -*.office.com, -microsoftonline.com, -*.microsoftonline.com, -microsoft.com, -*.microsoft.com, -live.com, -*.live.com, -msauth.net, -*.msauth.net, -msftauth.net, -*.msftauth.net, -azureedge.net, -*.azureedge.net, -gmail.com, -*.gmail.com, -googlemail.com, -*.googlemail.com, -googleusercontent.com, -*.googleusercontent.com, -mail.google.com, -accounts.google.com, -gmail.googleapis.com, -oauth2.googleapis.com, -securetoken.googleapis.com, -icloud.com, -*.icloud.com, -icloud.com.cn, -*.icloud.com.cn, -icloud-content.com, -*.icloud-content.com, -me.com, -*.me.com, -mac.com, -*.mac.com, -account.apple.com, -appleid.apple.com, -idmsa.apple.com, -hsbc.com.hk, -*.hsbc.com.hk, -vam-hk.cloud1.vv1865.com, -*.vam-hk.cloud1.vv1865.com, -hangseng.com, -*.hangseng.com, -bochk.com, -*.bochk.com, -hkbea.com, -*.hkbea.com, -sc.com, -*.sc.com, -citibank.com.hk, -*.citibank.com.hk, -dbs.com.hk, -*.dbs.com.hk, -icbcasia.com, -*.icbcasia.com, -asia.ccb.com, -*.asia.ccb.com, -ocbc.com.hk, -*.ocbc.com.hk, -ocbcwhhk.com, -*.ocbcwhhk.com, -ncb.com.hk, -*.ncb.com.hk, -cncbinternational.com, -*.cncbinternational.com, -cmbwinglungbank.com, -*.cmbwinglungbank.com, -dahsing.com, -*.dahsing.com, -za.group, -*.za.group, -cdn.zaticdn.com, -*.cdn.zaticdn.com, -welab.bank, -*.welab.bank, -fusionbank.com, -*.fusionbank.com, -mox.com, -*.mox.com, -paypal.com, -*.paypal.com, -paypalobjects.com, -*.paypalobjects.com, -interactivebrokers.com, -*.interactivebrokers.com, -ibkr.com, -*.ibkr.com, -ibkrllc.com, -*.ibkrllc.com, -schwab.com, -*.schwab.com, -moomoo.com, -*.moomoo.com, -futunn.com, -*.futunn.com, -futu5.com, -*.futu5.com, -coinbase.com, -*.coinbase.com, -binance.com, -*.binance.com, -kraken.com, -*.kraken.com, -okx.com, -*.okx.com
+hostname = %APPEND% www.google.cn, google.cn, g.cn, ditu.google.cn, maps.google.cn, upos-hz-mirrorakam.akamaized.net, *.m.wikipedia.org, link.zhihu.com, link.csdn.net, link.juejin.cn, www.jianshu.com, www.bilibili.com, www.youtube.com, s.youtube.com, weixin110.qq.com, security.wechat.com, boxjs.com, boxjs.net, *.boxjs.com, *.boxjs.net
