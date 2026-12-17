@@ -1,0 +1,44 @@
+name: Sync mitm-android.sgmodule
+
+on:
+  schedule:
+    # Every 7 days (Sunday 02:00 UTC / 10:00 CST)
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mitm-modules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync mitm-android.sgmodule from upstreams
+        run: python scripts/sync_mitm.py --target android
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet mitm-android.sgmodule; then
+            echo "No changes to mitm-android.sgmodule."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mitm-android.sgmodule
+          git commit -m "chore(mitm): sync mitm-android.sgmodule from upstreams"
+          git pull --rebase origin main
+          git push origin main
